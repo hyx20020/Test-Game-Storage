@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>围脖</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: url('7ceea230-1110-44c8-b6d9-6bac93cc9301.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            position: relative;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.65) 100%);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+            padding: 8px 20px;
+            color: rgba(255,255,255,0.7);
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            font-size: 0.82rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 50px 20px 60px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .profile-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .profile-info { flex: 1; }
+        .profile-name {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+        .profile-id {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.78rem;
+            letter-spacing: 1px;
+        }
+
+        .feed { display: flex; flex-direction: column; gap: 16px; }
+
+        .post {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px 22px;
+        }
+
+        .post-date {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.78rem;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .post-text {
+            color: rgba(255,255,255,0.78);
+            font-size: 0.88rem;
+            line-height: 1.85;
+            white-space: pre-line;
+        }
+
+        .post-img {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 14px;
+            display: block;
+        }
+
+        .post-tag {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.06);
+            letter-spacing: 1px;
+        }
+        .post-tag.locked {
+            color: rgba(255,200,100,0.5);
+            border-color: rgba(255,200,100,0.1);
+        }
+
+        .post-avatar-small {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .post-author {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 650px) {
+            .page { padding: 50px 12px 40px; }
+            .profile-header { padding: 18px; gap: 14px; }
+            .profile-avatar { width: 52px; height: 52px; }
+            .post { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <a href="diannao.html" class="back-btn">← 返回</a>
+
+    <div class="page">
+        <div class="profile-header">
+            <img src="乐队.jpg" class="profile-avatar" alt="头像">
+            <div class="profile-info">
+                <div class="profile-name">没有白天</div>
+                <div class="profile-id">围脖账号：138526325</div>
+            </div>
+        </div>
+
+        <div class="feed">
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2022.7.28</div>
+                <div class="post-text">本头像出处为红薯作者@映画之夏，感谢老师的无偿分享。</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2022.9.4</div>
+                <div class="post-text">第一次住宿。
+今天收拾了一下午宿舍。
+室友都很好，也都会笑着跟我说话。
+可是不知道为什么，我总觉得自己像后来的人。
+她们聊高中、聊追星、聊暑假，我一句都插不上。
+其实没有人讨厌我。
+只是好像也没有人需要我。
+不知道大学四年结束，我会不会有一个能一起毕业照的人。</div>
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2022.12.25</div>
+                <div class="post-text">过节了，舍友都约着出去玩了，她们其实也叫我了，但是我好害怕我去了会让她们尴尬，就说今晚还有作业要做推辞掉了。
+以前一直觉得，只要离开那个家，一切都会变好。
+现在发现，原来换了一个地方，自己还是自己。
+问题好像一直都在我身上。</div>
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2023.5.14</div>
+                <div class="post-text">祝我生日快乐。</div>
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2023.5.28</div>
+                <div class="post-text">什么才是我想要的呢。</div>
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2023.6.14</div>
+                <div class="post-text">第一次来酒吧，酒吧老板人很好，这个酒很好喝，听老板说名字叫威士忌酸。</div>
+                <img src="威士忌酸.jpg" class="post-img" alt="威士忌酸">
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2023.10.12</div>
+                <div class="post-text">昨天认识了一个很好的女孩子。
+第二天就带我去了一家唱片店。
+店里放着我昨天才开始听的那支乐队。
+她说："喜欢的话可以慢慢听。"
+原来真的会有人，把认识没多久的人也认真放进自己的生活里。
+我一直以为，朋友都是从认识很多年开始的。
+今天才发现，也许有些人，从第一天见面就已经很舒服了。
+希望以后还能一起听很多很多歌。</div>
+                <img src="唱片.jpg" class="post-img" alt="唱片">
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2024.1.1</div>
+                <div class="post-text">今年第一次没有一个人跨年。
+和霜霜站在人群里一起倒数，烟花升起来的时候，她特别开心，一边拍视频一边拽着我喊："快许愿！"
+我问她许什么。
+她说："当然不能告诉别人。"
+其实我没有什么很大的愿望。
+如果一定要许的话，希望明年的今天，我们还能站在一起。</div>
+                <img src="烟花.jpg" class="post-img" alt="烟花">
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2024.1.4</div>
+                <div class="post-text">今天和霜霜去吃了最近很火的"漂亮饭"。
+其实味道也没有网上说得那么神奇。
+但是两个人坐在窗边，一边拍照一边聊天，好像什么东西都会变得好吃一点。
+她说："吃饭就是要开心。"
+我觉得也是。</div>
+                <img src="漂亮饭.jpg" class="post-img" alt="漂亮饭">
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2024.2.28</div>
+                <div class="post-text">终于开学了。
+今天被霜霜拉着一起玩了一个必须两个人合作才能通关的游戏。
+我总是掉下去，她一边笑一边说："没关系，再来一次。"
+后来真的一点一点过关了。
+和霜霜做什么都很有意思</div>
+                <img src="游戏.jpg" class="post-img" alt="游戏">
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2024.3.15</div>
+                <div class="post-text">今天又和霜霜待了一整天。
+其实也没有做什么特别的事情。
+一起吃饭。
+一起逛便利店。
+晚上陪她去了她很想去的一家酒吧。
+回学校的时候还绕远路去看了晚上的操场。
+可是好像和她一起，做什么都很有意思。
+以前觉得每天都一样。
+现在开始期待明天了。</div>
+                <img src="和霜霜去酒吧.jpg" class="post-img" alt="和霜霜去酒吧">
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2024.5.14</div>
+                <div class="post-text">今天是我的生日。
+其实已经很多年没有认真过生日了。
+小时候会期待，后来慢慢就觉得，生日不过是日历上的一个数字。
+没想到今天下课以后，霜霜突然说要带我去一个地方。
+她提前订好了蛋糕，还买了礼物。
+我说："不用这么麻烦。"
+她很认真地看着我说："生日一年只有一次，当然要认真过。"
+吹蜡烛的时候，她让我许愿。
+我闭上眼睛，却发现自己一时想不到该许什么。
+因为今天已经比愿望更好了。
+原来真的会有人记得你的生日，会提前准备惊喜，会认真对你说一句："生日快乐。"
+回宿舍以后，我把礼物放在桌子上看了很久。
+突然觉得，今年好像是这些年来，最开心的一次生日。
+谢谢你，霜霜。
+希望以后每一年，我们都还能一起过生日。</div>
+                <img src="蛋糕.jpg" class="post-img" alt="蛋糕">
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2024.5.21</div>
+                <div class="post-text">今天发生了一件我到现在都觉得不太真实的事情。
+有人认真地告诉我，他喜欢我。
+回来的路上我一直在想，是不是自己哪里听错了。
+我没有立刻答应。
+不是因为不喜欢。
+只是觉得，一个像我这样的人，也会有人认真喜欢吗？
+以前总觉得爱情离我很远。
+今天好像突然走到了我面前。</div>
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2024.6.16</div>
+                <div class="post-text">今天学校发通知，大四可以申请校外住宿了。
+晚上吃饭的时候，他突然问我："要不要搬过来和我一起住？"
+他说，以后我不用每天赶着回宿舍，也不用担心门禁，写论文的时候可以安心待在家里，他下班以后还能陪我一起吃饭。
+我一直觉得"家"这个词离我很远。
+小时候的家总是在吵架，后来那个家里又多了一个我不喜欢的人。我一直以为，家只是一个睡觉的地方。
+可是今天，我突然开始期待另一种生活。
+原来真的会因为一个人，开始认真幻想未来。
+今天把《校外住宿申请表》下载下来了。
+填名字的时候，突然觉得毕业好像也没有那么可怕了。
+希望以后，我们真的可以把日子过成想象中的样子。</div>
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2025.8.24</div>
+                <div class="post-text">有时候会觉得，现在的生活像一场很长很长的梦。
+有人每天会和我说晚安。
+会记得我喜欢吃什么。
+会在我难过的时候抱抱我。
+原来被爱的时候，人真的会开始相信未来。
+我希望自己能做一个很好很好的人。
+不要让他后悔喜欢我。</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2026.2.25</div>
+                <div class="post-text">最近总觉得他很累。
+以前会和我聊很多很多事情。
+现在回家以后，大部分时间都在看手机，或者说想休息。
+我想，是不是我也应该更懂事一点。
+不要总缠着他说话。
+等他忙完就好了。
+应该只是最近太辛苦了吧。</div>
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2026.3.2</div>
+                <div class="post-text">今天公布毕业论文导师了。
+看到名单的时候，我反复确认了好几遍。
+真的是王老师。
+她教过我两门课，一直觉得她上课特别认真，也很有耐心。
+没想到最后能分到她。
+突然觉得有一点幸运。
+希望毕业论文能够顺顺利利吧。
+这是大学最后一份作业了。
+我想认真完成。</div>
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2026.4.2</div>
+                <div class="post-text">今天突然不知道论文到底应该怎么做才算对。
+我知道自己写得不好。
+也愿意改。
+可是每次改完，都不知道自己到底有没有改到老师想要的地方。
+我不是害怕重写。
+只是越来越不知道，该往哪里改了。</div>
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <img src="乐队.jpg" class="post-avatar-small" alt="">
+                    <span class="post-author">没有白天</span>
+                </div>
+                <div class="post-date">2026.4.28</div>
+                <div class="post-text">刚刚点开霜霜的聊天框，打了一大段文字，又全部删掉了。
+不知道为什么，现在每次给她发消息，都要想很久很久。
+以前明明什么都可以说。
+今天吃了什么。
+看到一只猫。
+路边开了一朵花。
+甚至一句"下楼。"
+都可以让我跑出去见她。
+到底是什么时候开始变成这样的。</div>
+                <div class="post-tag locked">🔒 仅自己可见</div>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第二章：沉默</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: url('7ceea230-1110-44c8-b6d9-6bac93cc9301.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            position: relative;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.7) 100%);
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 60px 30px 60px;
+        }
+
+        .title {
+            text-align: center;
+            color: #fff;
+            font-size: 2.2rem;
+            font-weight: 300;
+            letter-spacing: 10px;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+            margin-bottom: 10px;
+            opacity: 0;
+            animation: fadeIn 1.2s ease forwards;
+        }
+
+        .title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 1px;
+            background: rgba(255,255,255,0.4);
+            margin: 16px auto 0;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.45);
+            font-size: 0.82rem;
+            letter-spacing: 3px;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeIn 1.2s ease 0.4s forwards;
+        }
+
+        .story {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 32px 30px;
+            margin-bottom: 30px;
+        }
+
+        .story p {
+            color: rgba(255,255,255,0.88);
+            font-size: 0.95rem;
+            line-height: 1.75;
+            text-indent: 2em;
+            margin-bottom: 0.6em;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .story p.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .story p:last-child { margin-bottom: 0; }
+
+        .story .quote {
+            text-align: center;
+            color: rgba(255,255,255,0.65);
+            font-style: italic;
+            text-indent: 0;
+        }
+
+        .story .highlight {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .story .thought {
+            color: rgba(255,255,255,0.7);
+            font-style: italic;
+        }
+
+        .next-page {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .next-page.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .next-page a {
+            display: inline-block;
+            padding: 12px 44px;
+            font-size: 1rem;
+            color: #fff;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 30px;
+            text-decoration: none;
+            letter-spacing: 4px;
+            transition: all 0.3s ease;
+        }
+        .next-page a:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            letter-spacing: 6px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            .page { padding: 40px 16px 40px; }
+            .story { padding: 20px 18px; }
+            .story p { font-size: 0.9rem; }
+            .title { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="page">
+        <h1 class="title">第二章：沉默</h1>
+        <div class="subtitle">时间：2026年6月9日 &nbsp;&nbsp; 地点：梨州文理学院 女生宿舍</div>
+
+        <div class="story" id="story">
+            <p>窗外下着淅淅沥沥的小雨，毕业季的校园比以往任何时候都安静，操场上挂着红色横幅。</p>
+            <p class="quote">"祝2026届毕业生前程似锦。"</p>
+            <p>教学楼前，有人在拍毕业照；有人笑着把学士帽抛向天空；有人约着散伙饭。一切都像往年一样。好像什么都没有发生。</p>
+            <p class="highlight">只有一个人，永远缺席了。</p>
+
+            <p>距离周黎晚离开，已经过去四天了。</p>
+            <p>警方给出的结论很简单——认定为自杀。案件已经进入收尾阶段。</p>
+            <p>听说她父亲来过一次，办完手续，又匆匆离开。</p>
+            <p>没有人在学校停留太久，学校也没有发布任何通知，老师们只是默契地提醒大家："毕业季事情很多，不要讨论未经证实的消息。"</p>
+            <p>再后来，关于周黎晚的话题，就这样消失了。</p>
+            <p>毕业论文照样提交；答辩照常进行；朋友圈依旧有人晒着毕业照。而她的名字，再也没有出现在任何地方。</p>
+            <p class="thought">我忽然觉得，原来一个人从世界上消失，可以这么的安静。</p>
+
+            <p>宿舍已经开始收拾东西，室友把快递纸箱堆在门口，我的床边，却始终放着两样东西。</p>
+            <p>一个深灰色的行李箱。</p>
+            <p>一个黑色双肩包。</p>
+            <p>我始终没有打开。</p>
+            <p>每次想整理宿舍的时候，我的目光都会落在它们身上，然后停下来，就像那里坐着一个人，她只是暂时出了门随时都会回来，笑着说：</p>
+            <p class="quote">"霜霜，你帮我看一下包。"</p>
+
+            <p>我认识周黎晚三年了，她不爱说话，却从来不是一个软弱的人。</p>
+            <p>她会为了一个研究报告熬两个通宵，会为了赶课程作业，一个星期泡在图书馆。会因为喜欢一支摇滚乐队，攒两个月生活费，只为了买一张演出票。</p>
+            <p>她总是说："熬过去就好了。"</p>
+            <p>所以当警察告诉我：她因为压力过大，选择结束自己的生命。</p>
+            <p>我点了点头，却始终没有相信。</p>
+            <p class="thought">论文真的会把一个人压垮吗？</p>
+            <p class="thought">还是说，压垮她的，从来都不是论文。</p>
+
+            <p>我低头看向桌上的双肩包，里面放着她最后带在身边的东西。</p>
+            <p>电脑、手机、日记本、学生证，旁边是那个沉重的行李箱里面装着她最后收拾好的全部生活。</p>
+            <p class="thought">她为什么把这些留给我？</p>
+            <p class="thought">为什么不是父母？不是男朋友？偏偏是我？</p>
+            <p>我不知道答案。</p>
+            <p>但我知道，如果我什么都不做，几个月以后周黎晚就真的会像学校处理这件事的方式一样，没有人再记得她。她会彻底消失。</p>
+            <p>我伸出手，轻轻放在那个双肩包上深吸了一口气，如果没有人想知道真相，那就由我来。</p>
+            <p>至少。</p>
+            <p>我想知道，在她生命的最后那段时间里，究竟发生了什么。</p>
+        </div>
+
+        <div class="next-page" id="nextPage">
+            <a href="遗物.html">周黎晚的遗物</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var paragraphs = document.querySelectorAll('#story p');
+            var nextPage = document.getElementById('nextPage');
+            var delay = 300;
+
+            paragraphs.forEach(function (p) {
+                setTimeout(function () {
+                    p.classList.add('visible');
+                }, delay);
+                delay += 150;
+            });
+
+            setTimeout(function () {
+                nextPage.classList.add('visible');
+            }, delay + 400);
+        });
+    </script>
+</body>
+</html>

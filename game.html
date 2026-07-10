@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>引言</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: url('7ceea230-1110-44c8-b6d9-6bac93cc9301.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            position: relative;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0.4) 0%,
+                rgba(0, 0, 0, 0.55) 50%,
+                rgba(0, 0, 0, 0.7) 100%
+            );
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 60px 30px 60px;
+        }
+
+        .title {
+            text-align: center;
+            color: #fff;
+            font-size: 2.2rem;
+            font-weight: 300;
+            letter-spacing: 10px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        .title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.4);
+            margin: 16px auto 0;
+        }
+
+        .story {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 32px 30px;
+            margin-bottom: 30px;
+        }
+
+        .story p {
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 0.95rem;
+            line-height: 1.75;
+            text-indent: 2em;
+            margin-bottom: 0.6em;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .story p.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .story p:last-child {
+            margin-bottom: 0;
+        }
+
+        .story .highlight {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .next-page {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .next-page.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .next-page a {
+            display: inline-block;
+            padding: 12px 44px;
+            font-size: 1rem;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 30px;
+            text-decoration: none;
+            letter-spacing: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .next-page a:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            letter-spacing: 6px;
+        }
+
+        .disclaimer {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 24px 26px;
+            margin-top: 30px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .disclaimer.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .disclaimer p {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 0.82rem;
+            line-height: 1.75;
+            text-indent: 2em;
+            margin-bottom: 0.5em;
+        }
+
+        .disclaimer p:last-child {
+            margin-bottom: 0;
+        }
+
+        .disclaimer .ps {
+            margin-top: 10px;
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 0.78rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            .page {
+                padding: 40px 16px 40px;
+            }
+            .story {
+                padding: 20px 18px;
+            }
+            .story p {
+                font-size: 0.9rem;
+            }
+            .title {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="page">
+        <h1 class="title">引言</h1>
+        <div class="story" id="story">
+            <p>梨州文理学院的图书馆一如既往地安静。</p>
+            <p>六月初，毕业季已经到了最后阶段。空调发出低低的嗡鸣声，键盘敲击声此起彼伏，偶尔有人抱着厚厚一摞论文快步穿过书架，空气里弥漫着打印纸和咖啡混合的味道。</p>
+            <p>陈霜霜坐在靠窗的位置，电脑里全是各种毕业文件，整理起来十分繁杂，看着复杂的毕业文件整理规范，陈霜霜叹了口气。</p>
+            <p>这时候手机轻轻震动了一下，她低头看去。</p>
+            <p>「我在图书馆门口，你出来一下。」</p>
+            <p>发消息的是社团的朋友。她皱了皱眉，合上电脑，顺手把耳机摘下来，快步走出了图书馆。</p>
+            <p>正午的太阳有些晃眼，朋友正站在台阶下面，一手提着两杯奶茶，一手捏着一个牛皮纸信封，看见她出来，笑着冲她挥了挥手。</p>
+            <p>"怎么了？"</p>
+            <p>陈霜霜走过去，还有些疑惑。</p>
+            <p>"没什么，就是有人托我把这个交给你。"</p>
+            <p>朋友把怀里的信封递了过来。</p>
+            <p>信封被包得很仔细，边角压得整整齐齐，封口处贴着一枚圆形贴纸，陈霜霜的目光停住了。</p>
+            <p>那是一枚黑底红字的乐队Logo贴纸。</p>
+            <p>她认识。</p>
+            <p>朋友并没有察觉她的神情变化，只是一边把另一杯奶茶递给她，一边说道：</p>
+            <p>"这是周黎晚昨天拜托我的。她说自己有件特别重要的事情要去办，来不及等你回消息，就让我一定亲手交给你。为了麻烦我跑这一趟，她还请了我一杯奶茶，又给我转了五十块钱，说让我无论如何都要把信送到你手里。"朋友晃了晃手里的奶茶，笑着说："喏，这杯是你的。"</p>
+            <p>陈霜霜机械地接过奶茶。冰凉的杯壁贴在掌心，她却没有一点想喝的欲望，脑子里反反复复只有一个名字。</p>
+            <p class="highlight">周黎晚。</p>
+            <p>最近，她们几乎没怎么联系。</p>
+            <p>毕业论文压得所有人喘不过气，周黎晚又搬出去和男朋友同居，两个人聊天记录停留在几天前，还只是互相抱怨导师又退回了论文。</p>
+            <p>陈霜霜一直觉得，这不过是毕业季再普通不过的一场渐行渐远。</p>
+            <p>等毕业以后，大家各自工作、生活，偶尔朋友圈点个赞，也算没有失去联系。</p>
+            <p>可现在，她心里却莫名泛起一阵不安。</p>
+            <p>周黎晚向来节省。</p>
+            <p>她宁愿走二十分钟路去坐公交，也舍不得打车。这样的人，怎么会为了送一封信，请别人喝奶茶，还特意转五十块钱？</p>
+            <p>这不像她。</p>
+            <p>太不像了。</p>
+            <p>"她……有没有说是什么事？"</p>
+            <p>陈霜霜抬起头。</p>
+            <p>朋友想了想，摇摇头。</p>
+            <p>"没有。"</p>
+            <p>"她就是感觉……挺急的。"</p>
+            <p>"不过看起来挺正常，还跟我开玩笑来着。"</p>
+            <p>"她只很严肃地说了一句，'一定要交到陈霜霜手里。'"</p>
+            <p>说完，朋友拍了拍她肩膀。</p>
+            <p>"我先走啦，论文还没改完呢。"</p>
+            <p>陈霜霜点点头，却一句话也没说。</p>
+            <p>她抱着信和奶茶，重新回到图书馆。</p>
+            <p>空调依旧吹着冷风。</p>
+            <p>周围的人还在低头敲击键盘。</p>
+            <p>她坐回自己的位置，把奶茶放到一旁，目光落在那个牛皮纸信封上。</p>
+            <p>指尖轻轻摩挲着那枚贴纸。</p>
+            <p>脑海里忽然浮现出去年冬天。</p>
+            <p>音乐节结束以后，她和周黎晚挤在文创摊前，挑了很久才买下这两张乐队贴纸。周黎晚把贴纸举到灯光下面，笑得眼睛弯弯的。</p>
+            <p>"以后我们要是写信，就贴这个。"</p>
+            <p>"对方一看就知道是我们。"</p>
+            <p>陈霜霜忍不住笑她。</p>
+            <p>"现在谁还写信啊？"</p>
+            <p>思绪还没来得及继续延伸，一阵突兀的手机铃声骤然响起，刺破了图书馆压抑的安静。</p>
+            <p>周围不少同学都抬起头，不满地朝这边看了一眼。</p>
+            <p>她慌忙拿起手机，想赶紧掐断这阵刺耳的噪音，但当她看清屏幕上的来电显示时，整个人瞬间僵在原地。来不及去回应周围同学看过来的目光，你就急匆匆的跑了出去，因为手机上的来电人赫然写着。</p>
+            <p class="highlight">"110"。</p>
+        </div>
+
+        <div class="next-page" id="nextPage">
+            <a href="police.html">前往警察局</a>
+        </div>
+
+        <div class="disclaimer" id="disclaimer">
+            <p>这是一个网页解谜游戏，玩家需要简短的解密来逐步了解事件的真相。</p>
+            <p>本故事一切地点人名事件全部虚构，如有雷同，纯属巧合。</p>
+            <p>本游戏不涉及网页代码等专业解密，没有恐怖跳脸内容，只是一个普通的故事，希望这个很无聊的甚至有点俗套的故事可以打动一些人，愿我们都能脱离痛苦对生活的掌控。</p>
+            <p class="ps">（ps：作者是第一次制作这类游戏，所以将重心放在了故事上，解密内容并不难，其本质其实是个套着网页解谜游戏S的壳的小故事。本人的技术力完全不够做超复杂工程，所以解密真的一点都不难QAQ）</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const paragraphs = document.querySelectorAll('#story p');
+            const nextPage = document.getElementById('nextPage');
+            const disclaimer = document.getElementById('disclaimer');
+            let delay = 200;
+
+            paragraphs.forEach(function (p) {
+                setTimeout(function () {
+                    p.classList.add('visible');
+                }, delay);
+                delay += 120;
+            });
+
+            setTimeout(function () {
+                nextPage.classList.add('visible');
+            }, delay + 300);
+
+            setTimeout(function () {
+                disclaimer.classList.add('visible');
+            }, delay + 600);
+        });
+    </script>
+</body>
+</html>

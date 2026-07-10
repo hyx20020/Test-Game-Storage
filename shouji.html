@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: url('7ceea230-1110-44c8-b6d9-6bac93cc9301.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            position: relative;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.7) 100%);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+            padding: 8px 20px;
+            color: rgba(255,255,255,0.7);
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            font-size: 0.82rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 50px 20px 60px;
+        }
+
+        .app-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 24px;
+        }
+
+        .app-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.6;
+        }
+        .app-icon:hover { opacity: 0.9; }
+        .app-icon.active { opacity: 1; }
+        .app-icon img {
+            width: 56px; height: 56px;
+            border-radius: 14px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            object-fit: cover;
+        }
+        .app-icon.active img {
+            border-color: rgba(255,255,255,0.5);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+        }
+        .app-icon span {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.72rem;
+            margin-top: 6px;
+            letter-spacing: 1px;
+        }
+        .app-icon.active span { color: #fff; }
+
+        .app-content {
+            display: none;
+            width: 100%;
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            min-height: 450px;
+            overflow: hidden;
+        }
+        .app-content.active { display: flex; }
+
+        .app-placeholder {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            min-height: 450px;
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: rgba(255,255,255,0.3);
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+        }
+
+        /* 微信 */
+        .wechat-layout { display: flex; width: 100%; min-height: 450px; }
+        .wechat-contacts {
+            width: 160px; flex-shrink: 0;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            padding: 16px 0;
+        }
+        .contact-item {
+            padding: 12px 18px;
+            color: rgba(255,255,255,0.65);
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        .contact-item:hover { color: #fff; background: rgba(255,255,255,0.05); }
+        .contact-item.active {
+            color: #fff; background: rgba(255,255,255,0.08);
+            border-left-color: #07c160;
+        }
+        .wechat-chat {
+            flex: 1; overflow-y: auto; padding: 0;
+            display: flex; flex-direction: column;
+        }
+        .wechat-chat::-webkit-scrollbar { width: 3px; }
+        .wechat-chat::-webkit-scrollbar-track { background: transparent; }
+        .wechat-chat::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+        .wechat-chat img { width: 100%; display: block; border-radius: 0; }
+        .wechat-chat .chat-placeholder {
+            display: flex; justify-content: center; align-items: center;
+            height: 100%; color: rgba(255,255,255,0.25);
+            font-size: 0.85rem; letter-spacing: 2px;
+        }
+
+        /* 通用左右栏 */
+        .split-layout { display: flex; width: 100%; min-height: 450px; }
+        .split-left {
+            width: 180px; flex-shrink: 0;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            padding: 16px 0;
+        }
+        .split-left-item {
+            padding: 12px 18px;
+            color: rgba(255,255,255,0.65);
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        .split-left-item:hover { color: #fff; background: rgba(255,255,255,0.05); }
+        .split-left-item.active {
+            color: #fff; background: rgba(255,255,255,0.08);
+            border-left-color: rgba(255,255,255,0.5);
+        }
+        .split-right {
+            flex: 1; padding: 24px; overflow-y: auto;
+            color: rgba(255,255,255,0.82);
+        }
+        .split-right::-webkit-scrollbar { width: 3px; }
+        .split-right::-webkit-scrollbar-track { background: transparent; }
+        .split-right::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+        .split-right-placeholder {
+            display: flex; justify-content: center; align-items: center;
+            height: 100%; color: rgba(255,255,255,0.25);
+            font-size: 0.85rem; letter-spacing: 2px;
+        }
+
+        /* 备忘录 */
+        .memo-title { color: rgba(255,255,255,0.9); font-size: 0.95rem; margin-bottom: 16px; letter-spacing: 1px; }
+        .memo-body { font-size: 0.88rem; line-height: 1.85; color: rgba(255,255,255,0.75); white-space: pre-line; }
+        .memo-body .todo { color: rgba(255,200,100,0.8); }
+        .memo-body .dark { color: rgba(255,120,120,0.8); }
+
+        /* 音乐 */
+        .playlist-header { margin-bottom: 20px; }
+        .playlist-name { font-size: 1.1rem; color: rgba(255,255,255,0.9); letter-spacing: 3px; margin-bottom: 8px; }
+        .playlist-meta { font-size: 0.78rem; color: rgba(255,255,255,0.4); margin-bottom: 6px; }
+        .playlist-desc { font-size: 0.82rem; color: rgba(255,255,255,0.5); font-style: italic; line-height: 1.6; margin-top: 10px; }
+        .song-list { list-style: none; }
+        .song-item { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: rgba(255,255,255,0.75); font-size: 0.88rem; }
+        .song-item .song-num { color: rgba(255,255,255,0.35); margin-right: 10px; font-size: 0.8rem; }
+        .song-item .song-name { color: rgba(255,255,255,0.85); }
+        .song-item .song-artist { color: rgba(255,255,255,0.4); font-size: 0.78rem; margin-left: 6px; }
+        .recent-header { margin-bottom: 20px; }
+        .recent-title { font-size: 1.1rem; color: rgba(255,255,255,0.9); letter-spacing: 3px; margin-bottom: 8px; }
+
+        /* 通讯录 */
+        .contact-detail-name { color: rgba(255,255,255,0.9); font-size: 1rem; letter-spacing: 2px; margin-bottom: 4px; }
+        .contact-detail-phone { color: rgba(255,255,255,0.5); font-size: 0.88rem; letter-spacing: 1px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .call-log-title { color: rgba(255,255,255,0.6); font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 12px; }
+        .call-log-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .call-log-date { color: rgba(255,255,255,0.7); font-size: 0.85rem; }
+        .call-log-info { font-size: 0.8rem; padding: 2px 10px; border-radius: 10px; }
+        .call-log-info.called { color: rgba(100,200,130,0.8); background: rgba(100,200,130,0.08); }
+        .call-log-info.missed { color: rgba(255,100,100,0.8); background: rgba(255,100,100,0.08); }
+        .call-log-none { color: rgba(255,255,255,0.3); font-size: 0.85rem; padding: 10px 0; }
+
+        @media (max-width: 650px) {
+            .wechat-contacts, .split-left { width: 120px; }
+            .app-bar { gap: 16px; }
+            .app-icon img { width: 46px; height: 46px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <a href="遗物.html" class="back-btn">← 返回</a>
+
+    <div class="page">
+        <div class="app-bar">
+            <div class="app-icon" onclick="switchApp('wechat', this)">
+                <img src="微信.png" alt="微信"><span>微信</span>
+            </div>
+            <div class="app-icon" onclick="switchApp('memo', this)">
+                <img src="备忘录.png" alt="备忘录"><span>备忘录</span>
+            </div>
+            <div class="app-icon" onclick="switchApp('music', this)">
+                <img src="音乐.png" alt="音乐"><span>音乐</span>
+            </div>
+            <div class="app-icon" onclick="switchApp('contacts', this)">
+                <img src="通讯录.png" alt="通讯录"><span>通讯录</span>
+            </div>
+        </div>
+
+        <div id="placeholder" class="app-placeholder">— 点击上方应用查看 —</div>
+
+        <!-- 微信 -->
+        <div class="app-content" id="app-wechat">
+            <div class="wechat-layout">
+                <div class="wechat-contacts">
+                    <div class="contact-item" onclick="showChat('dad', this)">爸爸</div>
+                    <div class="contact-item" onclick="showChat('mom', this)">妈妈</div>
+                    <div class="contact-item" onclick="showChat('shuang', this)">霜霜</div>
+                    <div class="contact-item" onclick="showChat('wangxuan', this)">王萱</div>
+                    <div class="contact-item" onclick="showChat('lixiaoxian', this)">李晓弦</div>
+                </div>
+                <div class="wechat-chat" id="wechatChat">
+                    <span class="chat-placeholder">— 选择联系人 —</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 备忘录 -->
+        <div class="app-content" id="app-memo">
+            <div class="split-layout">
+                <div class="split-left">
+                    <div class="split-left-item" onclick="showMemo(1, this)">备忘录一</div>
+                    <div class="split-left-item" onclick="showMemo(2, this)">备忘录二</div>
+                    <div class="split-left-item" onclick="showMemo(3, this)">备忘录三</div>
+                    <div class="split-left-item" onclick="showMemo(4, this)">备忘录四</div>
+                </div>
+                <div class="split-right" id="memoRight">
+                    <div class="split-right-placeholder">— 选择备忘录 —</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 音乐 -->
+        <div class="app-content" id="app-music">
+            <div class="split-layout">
+                <div class="split-left">
+                    <div class="split-left-item active" onclick="showMusicPanel('playlist', this)">SUCIDE</div>
+                    <div class="split-left-item" onclick="showMusicPanel('recent', this)">最近播放</div>
+                </div>
+                <div class="split-right">
+                    <div id="musicPlaylist">
+                        <div class="playlist-header">
+                            <div class="playlist-name">SUCIDE</div>
+                            <div class="playlist-meta">创建人：没有白天</div>
+                            <div class="playlist-desc">如果哪一天我突然安静了，希望有人愿意把这些歌按顺序听完。</div>
+                        </div>
+                        <ul class="song-list">
+                            <li class="song-item"><span class="song-num">1.</span><span class="song-name">Let Me Go</span><span class="song-artist">Avril Lavigne / Chad Kroeger</span></li>
+                            <li class="song-item"><span class="song-num">2.</span><span class="song-name">One Day</span><span class="song-artist">Matisyahu</span></li>
+                            <li class="song-item"><span class="song-num">3.</span><span class="song-name">Numb</span><span class="song-artist">Linkin Park</span></li>
+                            <li class="song-item"><span class="song-num">4.</span><span class="song-name">Gotten</span><span class="song-artist">Slash / Adam Levine / S.Hudson</span></li>
+                            <li class="song-item"><span class="song-num">5.</span><span class="song-name">Nothing Left To Lose</span><span class="song-artist">The Pretty Reckless</span></li>
+                            <li class="song-item"><span class="song-num">6.</span><span class="song-name">I Hate Myself for Loving You</span><span class="song-artist">Joan Jett & the Blackhearts</span></li>
+                            <li class="song-item"><span class="song-num">7.</span><span class="song-name">God's Gonna Cut You Down</span><span class="song-artist">Johnny Cash</span></li>
+                            <li class="song-item"><span class="song-num">8.</span><span class="song-name">Hardest to Be</span><span class="song-artist">P.T. Adamczyk / Sora Lion</span></li>
+                            <li class="song-item"><span class="song-num">9.</span><span class="song-name">The Glass Prison</span><span class="song-artist">Dream Theater</span></li>
+                        </ul>
+                    </div>
+                    <div id="musicRecent" style="display:none;">
+                        <div class="recent-header">
+                            <div class="recent-title">最近播放</div>
+                        </div>
+                        <ul class="song-list">
+                            <li class="song-item"><span class="song-name">悲哀藏在现实中</span><span class="song-artist">刘森</span></li>
+                            <li class="song-item"><span class="song-name">交给时间斑驳</span><span class="song-artist">供销社乐队</span></li>
+                            <li class="song-item"><span class="song-name">再见悲哀</span><span class="song-artist">林忆莲</span></li>
+                            <li class="song-item"><span class="song-name">晚安</span><span class="song-artist">丢火车</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 通讯录 -->
+        <div class="app-content" id="app-contacts">
+            <div class="split-layout">
+                <div class="split-left">
+                    <div class="split-left-item" onclick="showContact(0, this)">爸爸</div>
+                    <div class="split-left-item" onclick="showContact(1, this)">妈妈</div>
+                    <div class="split-left-item" onclick="showContact(2, this)">霜霜</div>
+                    <div class="split-left-item" onclick="showContact(3, this)">王萱</div>
+                    <div class="split-left-item" onclick="showContact(4, this)">李晓弦</div>
+                </div>
+                <div class="split-right" id="contactRight">
+                    <div class="split-right-placeholder">— 选择联系人 —</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var contacts = {
+            dad: '爸爸.jpg',
+            mom: '妈妈.jpg',
+            shuang: '霜霜.png',
+            wangxuan: '王萱.png',
+            lixiaoxian: '李晓弦.png'
+        };
+
+        var memos = {
+            1: '<div class="memo-title">2026.5.23 论文修改意见汇总</div><div class="memo-body">第一章研究背景太空，不够具体，补充近五年相关文献。\n文献综述重新分类，不要简单堆砌观点。\n第二章理论依据与研究内容联系不强，重写。\n第三章案例分析缺少数据支撑，增加访谈内容。\n问卷样本数量不足，重新统计并制作图表。\n论文格式全部按学院最新模板调整。\n引用规范重新检查，避免重复率过高。\n结论不要写成总结，要回应研究问题。\n全文语言口语化，修改表达。\n导师说："论文整体逻辑还是有问题，再好好想想。"\n\n待完成：\n<span class="todo">□ 修改摘要\n□ 核对参考文献格式\n□ 查重\n□ 导出最终版PDF</span>\n\n为什么批注只有问号，没有修改意见\n\n已经改到第11版了，希望这次不要再被全部打回来。</div>',
+            2: '<div class="memo-title">2026.6.1</div><div class="memo-body"><span class="dark">站河边真的就有跳下去的冲动，黑洞洞的一片，很远的地方有很多人，水里的东西说你一定会留在这里，因为外面没有人会再接纳你了。</span></div>',
+            3: '<div class="memo-title">2026.4.28</div><div class="memo-body">我是一个对身边所有发生的事物反应都很慢的一个人。就像今天出门发现地上有水但没有任何反应，脑海里还觉得是一个月前下的那场大雪终于在太阳下化成了涓流，但其实只是昨天下了场雨。</div>',
+            4: '<div class="memo-title">重要日期</div><div class="memo-body">霜霜生日：2004.08.28\n晓弦生日：1990.02.16</div>'
+        };
+
+        var phoneContacts = [
+            { name: '爸爸', phone: '138 **** 4301', calls: [
+                { date: '2026.05.09', info: '通话 00:46', type: 'called' },
+                { date: '2026.03.18', info: '未接', type: 'missed' },
+                { date: '2026.02.11', info: '通话 01:22', type: 'called' }
+            ]},
+            { name: '妈妈', phone: '139 **** 2718', calls: [
+                { date: '2026.05.30', info: '08:13', type: 'called' },
+                { date: '2026.05.18', info: '16:57', type: 'called' },
+                { date: '2026.04.21', info: '13:08', type: 'called' }
+            ]},
+            { name: '霜霜', phone: '137 **** 5562', calls: [
+                { date: '2026.04.02', info: '03:52', type: 'called' },
+                { date: '2026.02.26', info: '09:41', type: 'called' }
+            ]},
+            { name: '王萱', phone: '136 **** 9147', calls: [] },
+            { name: '李晓弦', phone: '135 **** 6825', calls: [
+                { date: '2026.05.25', info: '12:08', type: 'called' },
+                { date: '2026.05.12', info: '05:49', type: 'called' },
+                { date: '2026.04.16', info: '14:20', type: 'called' }
+            ]}
+        ];
+
+        function switchApp(app, iconEl) {
+            document.querySelectorAll('.app-icon').forEach(function (i) { i.classList.remove('active'); });
+            iconEl.classList.add('active');
+            document.getElementById('placeholder').style.display = 'none';
+            document.querySelectorAll('.app-content').forEach(function (c) { c.classList.remove('active'); });
+            document.getElementById('app-' + app).classList.add('active');
+        }
+
+        function showChat(key, el) {
+            document.querySelectorAll('.contact-item').forEach(function (c) { c.classList.remove('active'); });
+            el.classList.add('active');
+            var chat = document.getElementById('wechatChat');
+            chat.innerHTML = '<img src="' + contacts[key] + '" alt="聊天记录">';
+            chat.scrollTop = 0;
+        }
+
+        function showMemo(num, el) {
+            document.querySelectorAll('#app-memo .split-left-item').forEach(function (i) { i.classList.remove('active'); });
+            el.classList.add('active');
+            document.getElementById('memoRight').innerHTML = memos[num];
+        }
+
+        function showMusicPanel(panel, el) {
+            document.querySelectorAll('#app-music .split-left-item').forEach(function (i) { i.classList.remove('active'); });
+            el.classList.add('active');
+            document.getElementById('musicPlaylist').style.display = panel === 'playlist' ? 'block' : 'none';
+            document.getElementById('musicRecent').style.display = panel === 'recent' ? 'block' : 'none';
+        }
+
+        function showContact(idx, el) {
+            document.querySelectorAll('#app-contacts .split-left-item').forEach(function (i) { i.classList.remove('active'); });
+            el.classList.add('active');
+            var c = phoneContacts[idx];
+            var html = '<div class="contact-detail-name">' + c.name + '</div>';
+            html += '<div class="contact-detail-phone">' + c.phone + '</div>';
+            html += '<div class="call-log-title">最近通话</div>';
+            if (c.calls.length === 0) {
+                html += '<div class="call-log-none">无</div>';
+            } else {
+                c.calls.forEach(function (call) {
+                    html += '<div class="call-log-item">';
+                    html += '<span class="call-log-date">' + call.date + '</span>';
+                    html += '<span class="call-log-info ' + call.type + '">' + call.info + '</span>';
+                    html += '</div>';
+                });
+            }
+            document.getElementById('contactRight').innerHTML = html;
+        }
+    </script>
+</body>
+</html>

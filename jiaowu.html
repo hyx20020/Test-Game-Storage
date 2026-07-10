@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>梨州文理学院教务管理系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: url('7ceea230-1110-44c8-b6d9-6bac93cc9301.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            position: relative;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.7) 100%);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+            padding: 8px 20px;
+            color: rgba(255,255,255,0.7);
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            font-size: 0.82rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 50px 20px 60px;
+        }
+
+        .page-title {
+            text-align: center;
+            color: rgba(255,255,255,0.85);
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .left-panel {
+            width: 180px;
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            padding: 14px 18px;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        .nav-item:hover { color: #fff; background: rgba(255,255,255,0.05); }
+        .nav-item.active {
+            color: #fff;
+            background: rgba(255,255,255,0.1);
+            border-left-color: rgba(100,200,255,0.7);
+        }
+
+        .right-panel {
+            flex: 1;
+            min-height: 500px;
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        .scroll-area {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .scroll-area::-webkit-scrollbar { width: 3px; }
+        .scroll-area::-webkit-scrollbar-track { background: transparent; }
+        .scroll-area::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+        /* 信息卡片 */
+        .info-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .info-card-title {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .info-label {
+            color: rgba(255,255,255,0.45);
+            width: 100px;
+            flex-shrink: 0;
+        }
+        .info-value {
+            color: rgba(255,255,255,0.8);
+        }
+        .info-value.status-fail {
+            color: rgba(255,100,100,0.85);
+            font-weight: 500;
+        }
+
+        /* 指导记录 */
+        .guide-block {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .guide-title {
+            color: rgba(100,200,255,0.85);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+        .guide-date {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+        }
+        .guide-label {
+            color: rgba(255,200,100,0.7);
+            font-size: 0.82rem;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+        .guide-text {
+            color: rgba(255,255,255,0.75);
+            font-size: 0.85rem;
+            line-height: 1.75;
+            margin-bottom: 10px;
+        }
+        .guide-stars {
+            color: rgba(255,200,100,0.8);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        /* 黄色便签 */
+        .sticky-note {
+            background: rgba(255,220,80,0.12);
+            border: 1px solid rgba(255,220,80,0.25);
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 16px 0;
+            color: rgba(255,220,100,0.9);
+            font-size: 0.85rem;
+            line-height: 1.7;
+        }
+        .sticky-note::before {
+            content: '📌 系统批注';
+            display: block;
+            font-size: 0.78rem;
+            color: rgba(255,220,100,0.6);
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        /* 答辩记录 */
+        .defense-block {
+            background: rgba(255,80,80,0.05);
+            border: 1px solid rgba(255,80,80,0.12);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .defense-title {
+            color: rgba(255,120,120,0.85);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+        .result-fail {
+            color: rgba(255,100,100,0.9);
+            font-size: 0.88rem;
+            font-weight: 500;
+            padding: 6px 14px;
+            background: rgba(255,100,100,0.08);
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        /* 系统日志 */
+        .log-block {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 16px 0;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        .log-line {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+        }
+        .log-time {
+            color: rgba(100,200,255,0.6);
+            flex-shrink: 0;
+        }
+        .log-event {
+            color: rgba(255,255,255,0.65);
+        }
+        .log-event.highlight {
+            color: rgba(255,100,100,0.8);
+        }
+
+        /* 导师批注 */
+        .advisor-comments {
+            background: rgba(255,80,80,0.06);
+            border: 1px solid rgba(255,80,80,0.15);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 16px 0;
+        }
+        .advisor-comments .comment-title {
+            color: rgba(255,120,120,0.8);
+            font-size: 0.82rem;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+        .comment-line {
+            color: rgba(255,255,255,0.75);
+            font-size: 0.88rem;
+            line-height: 1.8;
+        }
+
+        /* 教务通知 */
+        .notice-block {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+        .notice-title {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            font-size: 0.95rem;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .notice-body {
+            color: rgba(255,255,255,0.75);
+            font-size: 0.85rem;
+            line-height: 1.85;
+        }
+        .notice-result {
+            color: rgba(255,100,100,0.9);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 12px;
+            padding: 8px 14px;
+            background: rgba(255,100,100,0.06);
+            border-radius: 6px;
+        }
+
+        /* 系统底部信息 */
+        .system-footer {
+            margin-top: 30px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .sys-row {
+            display: flex;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+        }
+        .sys-label {
+            color: rgba(255,255,255,0.35);
+            width: 110px;
+            flex-shrink: 0;
+        }
+        .sys-value {
+            color: rgba(255,255,255,0.55);
+        }
+
+        /* 心理咨询专用 */
+        .counsel-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .counsel-header-title {
+            color: rgba(255,255,255,0.9);
+            font-size: 1rem;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+        .counsel-header-meta {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.4);
+            line-height: 1.6;
+        }
+        .counsel-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            margin: 2px 4px;
+        }
+        .counsel-tag.confidential {
+            color: rgba(255,200,100,0.8);
+            background: rgba(255,200,100,0.08);
+            border: 1px solid rgba(255,200,100,0.15);
+        }
+
+        .quote-text {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+            line-height: 1.75;
+            padding-left: 14px;
+            border-left: 2px solid rgba(255,255,255,0.12);
+            margin: 8px 0;
+            font-style: italic;
+        }
+
+        .assess-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.85rem;
+        }
+        .assess-label { color: rgba(255,255,255,0.7); }
+        .assess-stars { color: rgba(255,200,100,0.8); letter-spacing: 2px; }
+
+        .risk-box {
+            background: rgba(100,200,130,0.06);
+            border: 1px solid rgba(100,200,130,0.15);
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 16px 0;
+            color: rgba(100,200,130,0.85);
+            font-size: 0.85rem;
+            line-height: 1.7;
+        }
+
+        .sys-log-block {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 16px 0;
+        }
+        .sys-log-line {
+            margin-bottom: 10px;
+            font-size: 0.82rem;
+            line-height: 1.6;
+        }
+        .sys-log-date {
+            color: rgba(100,200,255,0.6);
+            font-size: 0.78rem;
+        }
+        .sys-log-event {
+            color: rgba(255,255,255,0.65);
+        }
+        .sys-log-highlight {
+            color: rgba(255,200,100,0.8);
+        }
+
+        @media (max-width: 650px) {
+            .main-layout { flex-direction: column; }
+            .left-panel {
+                width: 100%;
+                display: flex;
+                padding: 10px;
+                gap: 4px;
+            }
+            .nav-item {
+                flex: 1;
+                text-align: center;
+                border-left: none;
+                border-bottom: 2px solid transparent;
+                padding: 10px;
+                font-size: 0.8rem;
+            }
+            .nav-item.active {
+                border-left-color: transparent;
+                border-bottom-color: rgba(100,200,255,0.7);
+            }
+            .right-panel { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <a href="diannao.html" class="back-btn">← 返回</a>
+
+    <div class="page">
+        <div class="page-title">梨州文理学院教务管理系统</div>
+
+        <div class="main-layout">
+            <div class="left-panel">
+                <div class="nav-item active" onclick="switchSection('thesis', this)">📋 毕业论文指导记录</div>
+                <div class="nav-item" onclick="switchSection('counsel', this)">💚 心理咨询记录</div>
+            </div>
+
+            <div class="right-panel">
+                <!-- 毕业论文指导记录 -->
+                <div class="content-section active" id="section-thesis">
+                    <div class="scroll-area">
+
+                        <!-- 基本信息 -->
+                        <div class="info-card">
+                            <div class="info-card-title">本科毕业论文指导记录</div>
+                            <div class="info-row"><span class="info-label">学生姓名</span><span class="info-value">周黎晚</span></div>
+                            <div class="info-row"><span class="info-label">学号</span><span class="info-value">20220673111</span></div>
+                            <div class="info-row"><span class="info-label">学院</span><span class="info-value">法政学院</span></div>
+                            <div class="info-row"><span class="info-label">专业</span><span class="info-value">社会工作</span></div>
+                            <div class="info-row"><span class="info-label">指导教师</span><span class="info-value">王萱（副教授）</span></div>
+                            <div class="info-row"><span class="info-label">论文题目</span><span class="info-value">《社会支持缺失对离异家庭青少年心理发展的影响研究》</span></div>
+                            <div class="info-row"><span class="info-label">论文状态</span><span class="info-value status-fail">未通过（延期毕业）</span></div>
+                        </div>
+
+                        <!-- 第一次指导 -->
+                        <div class="guide-block">
+                            <div class="guide-title">第一次指导</div>
+                            <div class="guide-date">指导日期：2026年3月6日</div>
+                            <div class="guide-label">学生汇报</div>
+                            <div class="guide-text">完成开题报告，根据导师建议进一步缩小研究范围，查阅国内外文献约30篇，初步完成论文框架设计。</div>
+                            <div class="guide-label">教师指导意见</div>
+                            <div class="guide-text">论文选题具有现实意义，但研究对象界定仍不够明确，建议加强文献综述部分，完善理论基础，重新梳理整体研究思路。</div>
+                            <div class="guide-stars">指导评价：★★★★☆</div>
+                        </div>
+
+                        <!-- 第二次指导 -->
+                        <div class="guide-block">
+                            <div class="guide-title">第二次指导</div>
+                            <div class="guide-date">指导日期：2026年3月27日</div>
+                            <div class="guide-label">学生汇报</div>
+                            <div class="guide-text">完成第一章、第二章初稿，补充相关理论依据及研究方法。</div>
+                            <div class="guide-label">教师指导意见</div>
+                            <div class="guide-text">文献综述存在简单罗列现象，理论分析深度不足；章节衔接不够自然，建议重新调整论文逻辑结构。</div>
+                            <div class="guide-stars">指导评价：★★★☆☆</div>
+                        </div>
+
+                        <!-- 第三次指导 -->
+                        <div class="guide-block">
+                            <div class="guide-title">第三次指导</div>
+                            <div class="guide-date">指导日期：2026年4月18日</div>
+                            <div class="guide-label">学生汇报</div>
+                            <div class="guide-text">根据修改意见重构论文框架，完成案例分析部分及访谈资料整理。</div>
+                            <div class="guide-label">教师指导意见</div>
+                            <div class="guide-text">案例分析缺乏代表性，研究方法论证不充分，建议重新修改第三章内容；参考文献引用格式需统一。</div>
+                            <div class="guide-stars">指导评价：★★☆☆☆</div>
+                        </div>
+
+                        <!-- 第四次指导 -->
+                        <div class="guide-block">
+                            <div class="guide-title">第四次指导</div>
+                            <div class="guide-date">指导日期：2026年5月5日</div>
+                            <div class="guide-label">学生汇报</div>
+                            <div class="guide-text">重新完成第三章、第四章，补充问卷统计结果及数据分析。</div>
+                            <div class="guide-label">教师指导意见</div>
+                            <div class="guide-text">论文整体逻辑仍存在较大问题，建议重新思考研究思路，继续修改。</div>
+                            <div class="guide-stars">指导评价：★★☆☆☆</div>
+                            <div class="sticky-note">建议重新思考论文整体逻辑。</div>
+                        </div>
+
+                        <!-- 第五次指导 -->
+                        <div class="guide-block">
+                            <div class="guide-title">第五次指导</div>
+                            <div class="guide-date">指导日期：2026年5月19日</div>
+                            <div class="guide-label">学生汇报</div>
+                            <div class="guide-text">完成论文第九版。修改内容包括：重写摘要、调整论文结构、修改案例分析、增补参考文献、完成全文格式统一</div>
+                            <div class="guide-label">教师指导意见</div>
+                            <div class="guide-text">论文修改幅度仍然不足，建议继续完善。</div>
+                            <div class="guide-stars">指导评价：★★☆☆☆</div>
+                        </div>
+
+                        <!-- 第六次指导 -->
+                        <div class="guide-block">
+                            <div class="guide-title">第六次指导</div>
+                            <div class="guide-date">指导日期：2026年5月27日</div>
+                            <div class="guide-label">学生汇报</div>
+                            <div class="guide-text">提交论文第十一版（V11）。修改内容：重写研究背景、重写案例分析、补充文献15篇、修改全文格式、调整研究结论</div>
+                            <div class="guide-label">教师指导意见</div>
+                            <div class="guide-text">论文质量仍未达到本科毕业论文要求，存在较多问题，建议整体重新梳理。</div>
+                            <div class="guide-stars">指导评价：★☆☆☆☆</div>
+                        </div>
+
+                        <!-- 答辩记录 -->
+                        <div class="defense-block">
+                            <div class="defense-title">答辩记录</div>
+                            <div style="margin-bottom:12px;">
+                                <div class="guide-label">第一次答辩结果</div>
+                                <div class="guide-text">答辩日期：2026年5月28日</div>
+                                <div class="result-fail">审核结果：未通过</div>
+                                <div class="guide-text" style="margin-top:8px;">系统通知：请根据指导教师意见继续修改论文，参加第二次答辩。</div>
+                            </div>
+                            <div>
+                                <div class="guide-label">第二次论文提交</div>
+                                <div class="guide-text">提交时间：2026年6月3日 23:41</div>
+                                <div class="guide-text">系统状态：已提交导师审核</div>
+                            </div>
+                        </div>
+
+                        <!-- 系统日志 -->
+                        <div class="log-block">
+                            <div style="color:rgba(255,255,255,0.4);font-size:0.78rem;letter-spacing:2px;margin-bottom:12px;">系统日志</div>
+                            <div class="log-line"><span class="log-time">2026.06.03 23:57</span><span class="log-event">学生在线编辑论文（持续时长：07小时46分钟）</span></div>
+                            <div class="log-line"><span class="log-time">2026.06.04 07:43</span><span class="log-event">论文上传成功</span></div>
+                            <div class="log-line"><span class="log-time">2026.06.04 09:13</span><span class="log-event">导师已查阅论文</span></div>
+                            <div class="log-line"><span class="log-time">2026.06.04 09:18</span><span class="log-event highlight">导师退回论文</span></div>
+                            <div class="log-line"><span class="log-time">2026.06.04 10:02</span><span class="log-event">学院审核完成</span></div>
+                        </div>
+
+                        <!-- 导师最终批注 -->
+                        <div class="advisor-comments">
+                            <div class="comment-title">导师最终批注</div>
+                            <div class="comment-line">？</div>
+                            <div class="comment-line">？</div>
+                            <div class="comment-line">研究意义体现在哪里？</div>
+                            <div class="comment-line">逻辑？</div>
+                            <div class="comment-line">为什么这样写？</div>
+                            <div class="comment-line">依据是什么？</div>
+                            <div class="comment-line" style="color:rgba(255,100,100,0.9);margin-top:4px;">重新修改。</div>
+                        </div>
+
+                        <!-- 教务通知 -->
+                        <div class="notice-block">
+                            <div class="notice-title">关于2026届本科毕业论文审核结果通知</div>
+                            <div class="notice-body">
+                                <div class="info-row"><span class="info-label">学生</span><span class="info-value">周黎晚</span></div>
+                                <div class="info-row"><span class="info-label">学号</span><span class="info-value">20220673111</span></div>
+                                <p style="margin-top:12px;">经指导教师审核、学院毕业论文工作委员会复核，你提交的毕业论文（设计）未达到本科毕业论文答辩要求。</p>
+                                <p style="margin-top:8px;">根据《梨州文理学院本科毕业论文（设计）管理办法》相关规定：</p>
+                                <ul style="margin-top:8px;padding-left:20px;line-height:2;">
+                                    <li>你将无法参加本届毕业答辩。</li>
+                                    <li>毕业资格暂缓审核。</li>
+                                </ul>
+                                <div class="notice-result">处理结果：延期毕业</div>
+                                <p style="margin-top:12px;">请于下一学期重新提交论文，并按学校安排参加毕业论文答辩。</p>
+                            </div>
+                        </div>
+
+                        <!-- 系统底部信息 -->
+                        <div class="system-footer">
+                            <div class="sys-row"><span class="sys-label">系统最后登录时间</span><span class="sys-value">2026年6月4日 09:36</span></div>
+                            <div class="sys-row"><span class="sys-label">登录IP</span><span class="sys-value">172.18.33.47</span></div>
+                            <div class="sys-row"><span class="sys-label">最后操作</span><span class="sys-value">下载《延期毕业通知.pdf》</span></div>
+                            <div class="sys-row"><span class="sys-label">阅读时长</span><span class="sys-value">00:03:12</span></div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 心理咨询记录 -->
+                <div class="content-section" id="section-counsel">
+                    <div class="scroll-area">
+
+                        <div class="counsel-header">
+                            <div class="counsel-header-title">梨州文理学院心理健康教育中心</div>
+                            <div class="counsel-header-meta">学生心理咨询预约记录</div>
+                            <div style="margin-top:10px;">
+                                <span class="counsel-tag confidential">档案编号：XL2026-0526-041</span>
+                                <span class="counsel-tag confidential">保密等级：校内保密</span>
+                                <span class="counsel-tag confidential">预约方式：学生自主预约</span>
+                            </div>
+                        </div>
+
+                        <!-- 基本信息 -->
+                        <div class="info-card">
+                            <div class="info-card-title">基本信息</div>
+                            <div class="info-row"><span class="info-label">姓名</span><span class="info-value">周黎晚</span></div>
+                            <div class="info-row"><span class="info-label">学号</span><span class="info-value">20220673111</span></div>
+                            <div class="info-row"><span class="info-label">学院</span><span class="info-value">法政学院</span></div>
+                            <div class="info-row"><span class="info-label">专业</span><span class="info-value">社会工作</span></div>
+                            <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06);">
+                                <div class="info-row"><span class="info-label">预约时间</span><span class="info-value">2026年5月26日 09:42</span></div>
+                                <div class="info-row"><span class="info-label">咨询时间</span><span class="info-value">2026年5月27日 15:00—16:08</span></div>
+                                <div class="info-row"><span class="info-label">咨询教师</span><span class="info-value">李矜（国家二级心理咨询师）</span></div>
+                            </div>
+                        </div>
+
+                        <!-- 来访原因 -->
+                        <div class="info-card">
+                            <div class="info-card-title">来访原因（学生填写）</div>
+                            <div class="guide-text">最近毕业论文压力很大。</div>
+                            <div class="guide-text">经常睡不好。</div>
+                            <div class="guide-text">容易焦虑。</div>
+                            <div class="guide-text">想找人聊聊天。</div>
+                        </div>
+
+                        <!-- 初步观察 -->
+                        <div class="info-card">
+                            <div class="info-card-title">初步观察</div>
+                            <div class="guide-text">学生按时到达。衣着整洁。精神状态较疲惫。眼下有明显黑眼圈。交流礼貌。能够正常表达。</div>
+                            <div class="guide-text">咨询开始前主动表示：</div>
+                            <div class="quote-text">"我第一次来，不太知道应该说什么。"</div>
+                        </div>
+
+                        <!-- 咨询记录 -->
+                        <div class="info-card">
+                            <div class="info-card-title">咨询记录</div>
+                            <div class="guide-text">学生表示，自三月开始进入毕业论文阶段后，睡眠质量明显下降，经常凌晨两三点仍在修改论文。</div>
+                            <div class="guide-text">自述：</div>
+                            <div class="quote-text">"每天都觉得时间不够。"<br>"总感觉还有很多东西没有做好。"</div>
+                            <div class="guide-text">学生反复提及"努力"。表示自己一直相信，只要再认真一点，就能够把论文修改好。</div>
+                            <div class="guide-text">谈及导师时，学生并未表现出明显愤怒，而是更多将问题归因于自身。</div>
+                            <div class="quote-text">"可能老师说得没错。"<br>"应该是我能力不够。"<br>"别人都能改好。"</div>
+                            <div class="guide-text">咨询教师尝试引导学生讨论除论文外是否还有其他压力来源。</div>
+                            <div class="guide-text">学生沉默约一分钟。随后回答：</div>
+                            <div class="quote-text">"没有。"</div>
+                            <div class="guide-text">当继续询问家庭、人际关系及未来规划时，学生均以"还好""没什么""已经习惯了"等简短语句回应。</div>
+                            <div class="guide-text">整个咨询过程中，学生共出现四次较长时间沉默。多次表现出欲言又止。</div>
+                        </div>
+
+                        <!-- 咨询教师记录 -->
+                        <div class="info-card">
+                            <div class="info-card-title">咨询教师记录</div>
+                            <div class="guide-text">学生存在明显的自我否定倾向。对于外界事件，多采用"是自己不够好"进行解释。</div>
+                            <div class="guide-text">能够较清晰表达论文压力。但对于家庭关系、亲密关系、人际关系等内容明显存在回避。</div>
+                            <div class="guide-text">咨询过程中曾多次出现情绪波动。</div>
+                            <div class="guide-text">当谈及"有没有一个可以依靠的人"时。</div>
+                            <div class="guide-text">学生沉默后轻声回答：</div>
+                            <div class="quote-text">"以前有。"</div>
+                            <div class="guide-text" style="color:rgba(255,255,255,0.5);">未继续说明。</div>
+                        </div>
+
+                        <!-- 咨询建议 -->
+                        <div class="info-card">
+                            <div class="info-card-title">咨询建议</div>
+                            <div class="guide-text">建议学生：</div>
+                            <div class="guide-text">· 适当降低对自己的要求。</div>
+                            <div class="guide-text">· 建立规律睡眠。</div>
+                            <div class="guide-text">· 将论文修改任务分阶段完成。</div>
+                            <div class="guide-text">· 保持与值得信任的人沟通。</div>
+                            <div class="guide-text">· 如近期压力持续增加，可继续预约咨询。</div>
+                            <div class="guide-text" style="margin-top:12px;">咨询结束前。学生主动询问：</div>
+                            <div class="quote-text">"如果以后还想预约，是不是直接在系统预约就可以？"</div>
+                            <div class="guide-text">咨询教师回答：</div>
+                            <div class="quote-text">"当然可以。"</div>
+                        </div>
+
+                        <!-- 本次评估 -->
+                        <div class="info-card">
+                            <div class="info-card-title">本次评估</div>
+                            <div class="assess-row"><span class="assess-label">睡眠问题</span><span class="assess-stars">★★★☆☆</span></div>
+                            <div class="assess-row"><span class="assess-label">焦虑水平</span><span class="assess-stars">★★★☆☆</span></div>
+                            <div class="assess-row"><span class="assess-label">情绪低落</span><span class="assess-stars">★★☆☆☆</span></div>
+                            <div class="assess-row" style="border-bottom:none;"><span class="assess-label">自我评价偏低</span><span class="assess-stars">★★★★☆</span></div>
+                            <div class="risk-box">
+                                <strong>即时风险评估</strong><br>
+                                未发现明确自伤、自杀意念。<br>
+                                建议继续观察。
+                            </div>
+                        </div>
+
+                        <!-- 系统记录 -->
+                        <div class="sys-log-block">
+                            <div style="color:rgba(255,255,255,0.4);font-size:0.78rem;letter-spacing:2px;margin-bottom:14px;">系统记录</div>
+
+                            <div class="sys-log-line">
+                                <div class="sys-log-date">2026年5月27日 16:11</div>
+                                <div class="sys-log-event">学生离开心理咨询中心。</div>
+                            </div>
+
+                            <div class="sys-log-line">
+                                <div class="sys-log-date">2026年5月30日</div>
+                                <div class="sys-log-event">系统自动发送心理回访问卷。学生完成填写。</div>
+                                <div class="sys-log-event" style="margin-top:4px;">问卷最后一道开放题：</div>
+                                <div class="sys-log-highlight">"最近最想告诉别人的一句话是什么？"</div>
+                                <div class="sys-log-event" style="margin-top:4px;">学生填写：</div>
+                                <div class="sys-log-highlight">"我会努力把论文写好的。"</div>
+                            </div>
+
+                            <div class="sys-log-line">
+                                <div class="sys-log-date">2026年6月3日 19:48</div>
+                                <div class="sys-log-event">学生再次登录心理咨询预约系统。</div>
+                                <div class="sys-log-event">停留时间：12分17秒</div>
+                                <div class="sys-log-event">浏览页面：心理咨询预约 / 心理危机援助 / 毕业季心理支持计划</div>
+                                <div class="sys-log-highlight">最终操作：未提交预约。退出系统。</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchSection(section, el) {
+            document.querySelectorAll('.nav-item').forEach(function (n) { n.classList.remove('active'); });
+            el.classList.add('active');
+            document.querySelectorAll('.content-section').forEach(function (s) { s.classList.remove('active'); });
+            document.getElementById('section-' + section).classList.add('active');
+        }
+    </script>
+</body>
+</html>

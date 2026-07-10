@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第一章：闻讯</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: url('7ceea230-1110-44c8-b6d9-6bac93cc9301.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            position: relative;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.65) 50%, rgba(0,0,0,0.75) 100%);
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 50px 20px 80px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chapter-title {
+            color: #fff;
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: 8px;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+            margin-bottom: 10px;
+            opacity: 0;
+            animation: fadeIn 1.5s ease forwards;
+        }
+
+        .chapter-subtitle {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.85rem;
+            letter-spacing: 4px;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeIn 1.5s ease 0.5s forwards;
+        }
+
+        .dialog-box {
+            width: 100%;
+            max-width: 680px;
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 30px 28px;
+            margin-bottom: 30px;
+            max-height: 55vh;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .dialog-box::-webkit-scrollbar { width: 4px; }
+        .dialog-box::-webkit-scrollbar-track { background: transparent; }
+        .dialog-box::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+
+        .line {
+            margin-bottom: 14px;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .line.visible { opacity: 1; transform: translateY(0); }
+
+        .line.narration {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.92rem;
+            line-height: 1.7;
+            text-align: center;
+            text-indent: 2em;
+        }
+        .line.narration-left {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.92rem;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .line.time-info {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.82rem;
+            line-height: 1.8;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .dialogue {
+            display: flex;
+            margin-bottom: 14px;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .dialogue.visible { opacity: 1; transform: translateY(0); }
+        .dialogue.police { justify-content: flex-start; }
+        .dialogue.player { justify-content: flex-end; }
+
+        .bubble {
+            max-width: 75%;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .police .bubble {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: rgba(255,255,255,0.9);
+            border-bottom-left-radius: 2px;
+        }
+        .police .speaker {
+            color: rgba(130,180,255,0.8);
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+        .player .bubble {
+            background: rgba(255,200,150,0.12);
+            border: 1px solid rgba(255,200,150,0.2);
+            color: rgba(255,255,255,0.9);
+            border-bottom-right-radius: 2px;
+        }
+        .player .speaker {
+            color: rgba(255,200,150,0.8);
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            text-align: right;
+            letter-spacing: 1px;
+        }
+
+        .click-hint {
+            text-align: center;
+            color: rgba(255,255,255,0.3);
+            font-size: 0.78rem;
+            margin-top: 16px;
+            letter-spacing: 2px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+
+        .action-btn {
+            display: none;
+            margin: 20px auto;
+            padding: 10px 32px;
+            color: #fff;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 20px;
+            font-size: 0.88rem;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .action-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-1px);
+        }
+
+        .file-section {
+            display: none;
+            width: 100%;
+            max-width: 680px;
+            text-align: center;
+        }
+        .file-box {
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .file-box:hover {
+            background: rgba(255,255,255,0.12);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        .file-box .file-label { color: rgba(255,255,255,0.7); font-size: 0.9rem; letter-spacing: 3px; }
+        .file-box .file-hint { color: rgba(255,255,255,0.35); font-size: 0.75rem; margin-top: 8px; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            background: rgba(30,30,30,0.95);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-content img {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .modal-close {
+            display: block;
+            margin: 20px auto 0;
+            padding: 8px 28px;
+            color: rgba(255,255,255,0.7);
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+        .items-title {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            text-align: center;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+        }
+        .item-row {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.95rem;
+            line-height: 2;
+            padding: 4px 0;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .item-row.visible { opacity: 1; transform: translateX(0); }
+
+        .dialog-box-2, .dialog-box-3 {
+            display: none;
+            width: 100%;
+            max-width: 680px;
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 30px 28px;
+            margin-top: 30px;
+            max-height: 55vh;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+        .dialog-box-2::-webkit-scrollbar, .dialog-box-3::-webkit-scrollbar { width: 4px; }
+        .dialog-box-2::-webkit-scrollbar-track, .dialog-box-3::-webkit-scrollbar-track { background: transparent; }
+        .dialog-box-2::-webkit-scrollbar-thumb, .dialog-box-3::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+
+        .final-hint {
+            display: none;
+            width: 100%;
+            max-width: 680px;
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        .final-hint.visible { opacity: 1; transform: translateY(0); }
+        .final-hint a {
+            display: inline-block;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.95rem;
+            letter-spacing: 4px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .final-hint a:hover {
+            color: #fff;
+            letter-spacing: 6px;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 600px) {
+            .chapter-title { font-size: 1.5rem; }
+            .dialog-box, .dialog-box-2, .dialog-box-3 { padding: 20px 18px; }
+            .bubble { max-width: 85%; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="page">
+        <h1 class="chapter-title">第一章：闻讯</h1>
+        <div class="chapter-subtitle">Chapter 1</div>
+
+        <!-- 第一段对话框 -->
+        <div class="dialog-box" id="dialogBox">
+            <div class="click-hint" id="clickHint">— 点击继续 —</div>
+        </div>
+
+        <button class="action-btn" id="fileBtn" onclick="showFileSection()">查看桌上的文件</button>
+
+        <div class="file-section" id="fileSection">
+            <div class="file-box" onclick="openFileModal()">
+                <div class="file-label">📄 遗物处置说明</div>
+                <div class="file-hint">— 点击查看 —</div>
+            </div>
+        </div>
+
+        <!-- 第二段对话框 -->
+        <div class="dialog-box-2" id="dialogBox2">
+            <div class="click-hint" id="clickHint2">— 点击继续 —</div>
+        </div>
+
+        <button class="action-btn" id="itemsBtn" onclick="openItemsModal()">查看获得的物品</button>
+
+        <!-- 第三段对话框 -->
+        <div class="dialog-box-3" id="dialogBox3">
+            <div class="click-hint" id="clickHint3">— 点击继续 —</div>
+        </div>
+
+        <!-- 最终提示（可跳转） -->
+        <div class="final-hint" id="finalHint">
+            <a href="next.html">下一章</a>
+        </div>
+    </div>
+
+    <!-- 遗物处置说明弹窗 -->
+    <div class="modal-overlay" id="fileModal">
+        <div class="modal-content">
+            <img src="遗物处置说明.png" alt="遗物处置说明">
+            <button class="modal-close" onclick="closeFileModal()">关闭</button>
+        </div>
+    </div>
+
+    <!-- 获得物品弹窗 -->
+    <div class="modal-overlay" id="itemsModal">
+        <div class="modal-content">
+            <div class="items-title">【获得物品】</div>
+            <div id="itemsList">
+                <div class="item-row">行李箱 ×1</div>
+                <div class="item-row">双肩包 ×1</div>
+                <div class="item-row">手机</div>
+                <div class="item-row">日记本</div>
+                <div class="item-row">笔记本电脑</div>
+                <div class="item-row">学生证</div>
+            </div>
+            <button class="modal-close" id="itemsCloseBtn" style="display:none;" onclick="closeItemsModal()">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        var storyLines = [
+            { type: 'time', text: '时间：2026年6月5日 15:37' },
+            { type: 'time', text: '地点：梨州市公安局 城西派出所' },
+            { type: 'narration-left', text: '派出所比我想象中安静。' },
+            { type: 'narration-left', text: '没有电视剧里的紧张气氛。' },
+            { type: 'narration-left', text: '只有不断响起的打印机声音。' },
+            { type: 'narration-left', text: '还有大厅里来来往往的人。' },
+            { type: 'narration-left', text: '我坐在接待室。' },
+            { type: 'narration-left', text: '手里的纸杯已经凉了。' },
+            { type: 'narration-left', text: '警察第三次确认我的名字。' },
+            { type: 'dialogue-police', speaker: '警察', text: '陈霜霜。' },
+            { type: 'dialogue-player', speaker: '陈霜霜', text: '嗯。' },
+            { type: 'dialogue-police', speaker: '警察', text: '认识周黎晚吗？' },
+            { type: 'narration-left', text: '我点头。' },
+            { type: 'dialogue-player', speaker: '陈霜霜', text: '她是我大学同学。' },
+            { type: 'dialogue-player', speaker: '陈霜霜', text: '也是……朋友。' },
+            { type: 'narration-left', text: '警察没有继续追问。' },
+            { type: 'narration-left', text: '只是把一份文件放到了桌子上。' },
+        ];
+
+        var storyLines2 = [
+            { type: 'narration-left', text: '我盯着最后一句。' },
+            { type: 'narration-left', text: '很久没有说话。' },
+            { type: 'narration-left', text: '警察轻轻问了一句。' },
+            { type: 'dialogue-police', speaker: '警察', text: '她最近……和家里关系好吗？' },
+            { type: 'narration-left', text: '我张了张嘴。' },
+            { type: 'narration-left', text: '却不知道该怎么回答。' },
+            { type: 'narration-left', text: '因为我发现。' },
+            { type: 'narration-left', text: '我已经很久没有认真了解过她了。' },
+            { type: 'narration-left', text: '警察递给我另一份文件。' },
+            { type: 'dialogue-police', speaker: '警察', text: '根据她留下的说明，以及家属确认后的程序，我们暂时将她的个人物品交由你保管。' },
+            { type: 'dialogue-police', speaker: '警察', text: '她死亡前两天一直住在梨州市城南的一家快捷酒店。' },
+            { type: 'dialogue-police', speaker: '警察', text: '退房的时候，电脑和行李箱没有带走。' },
+            { type: 'dialogue-police', speaker: '警察', text: '后来我们根据说明，把电脑和行李箱也取回来了。' },
+            { type: 'dialogue-police', speaker: '警察', text: '都在这里。' },
+            { type: 'narration-left', text: '他把一个深灰色行李箱推到我面前。' },
+            { type: 'narration-left', text: '很重。' },
+            { type: 'narration-left', text: '重得我差点没提起来。' },
+        ];
+
+        var storyLines3 = [
+            { type: 'narration-left', text: '离开派出所的时候，已经快傍晚了，夕阳已经过去，全然没有了中午在图书馆楼下被暴晒的阳光，阴沉沉的，好像能把我就这么吞噬了。' },
+            { type: 'narration-left', text: '我拖着行李箱，背着那个熟悉的双肩包，一路回到宿舍。' },
+            { type: 'narration-left', text: '宿舍空无一人，只有窗外夕阳慢慢照进来。' },
+            { type: 'narration-left', text: '我把所有东西放到桌上，第一次认真看向它们。' },
+            { type: 'narration', text: '这些就是周黎晚留在这个世界上的全部。' },
+        ];
+
+        var idx = 0, idx2 = 0, idx3 = 0;
+        var dialogBox = document.getElementById('dialogBox');
+        var clickHint = document.getElementById('clickHint');
+        var fileBtn = document.getElementById('fileBtn');
+        var dialogBox2 = document.getElementById('dialogBox2');
+        var clickHint2 = document.getElementById('clickHint2');
+        var itemsBtn = document.getElementById('itemsBtn');
+        var dialogBox3 = document.getElementById('dialogBox3');
+        var clickHint3 = document.getElementById('clickHint3');
+
+        dialogBox.addEventListener('click', function () { advance(1); });
+        dialogBox2.addEventListener('click', function () { advance(2); });
+        dialogBox3.addEventListener('click', function () { advance(3); });
+
+        function createEl(line) {
+            var el = document.createElement('div');
+            if (line.type === 'time') {
+                el.className = 'line time-info';
+                el.textContent = line.text;
+            } else if (line.type === 'narration-left') {
+                el.className = 'line narration-left';
+                el.textContent = line.text;
+            } else if (line.type === 'narration') {
+                el.className = 'line narration';
+                el.textContent = line.text;
+            } else if (line.type === 'dialogue-police') {
+                el.className = 'dialogue police';
+                el.innerHTML = '<div class="bubble"><div class="speaker">' + line.speaker + '</div>' + line.text + '</div>';
+            } else if (line.type === 'dialogue-player') {
+                el.className = 'dialogue player';
+                el.innerHTML = '<div class="bubble"><div class="speaker">' + line.speaker + '</div>' + line.text + '</div>';
+            }
+            return el;
+        }
+
+        function advance(stage) {
+            if (stage === 1) {
+                if (idx >= storyLines.length) return;
+                var el = createEl(storyLines[idx]);
+                dialogBox.insertBefore(el, clickHint);
+                requestAnimationFrame(function () { el.classList.add('visible'); });
+                dialogBox.scrollTop = dialogBox.scrollHeight;
+                idx++;
+                if (idx >= storyLines.length) {
+                    clickHint.style.display = 'none';
+                    fileBtn.style.display = 'block';
+                }
+            } else if (stage === 2) {
+                if (idx2 >= storyLines2.length) return;
+                var el2 = createEl(storyLines2[idx2]);
+                dialogBox2.insertBefore(el2, clickHint2);
+                requestAnimationFrame(function () { el2.classList.add('visible'); });
+                dialogBox2.scrollTop = dialogBox2.scrollHeight;
+                idx2++;
+                if (idx2 >= storyLines2.length) {
+                    clickHint2.style.display = 'none';
+                    itemsBtn.style.display = 'block';
+                }
+            } else if (stage === 3) {
+                if (idx3 >= storyLines3.length) return;
+                var el3 = createEl(storyLines3[idx3]);
+                dialogBox3.insertBefore(el3, clickHint3);
+                requestAnimationFrame(function () { el3.classList.add('visible'); });
+                dialogBox3.scrollTop = dialogBox3.scrollHeight;
+                idx3++;
+                if (idx3 >= storyLines3.length) {
+                    clickHint3.style.display = 'none';
+                    setTimeout(function () {
+                        var fh = document.getElementById('finalHint');
+                        fh.style.display = 'block';
+                        setTimeout(function () { fh.classList.add('visible'); }, 100);
+                    }, 800);
+                }
+            }
+        }
+
+        function showFileSection() {
+            fileBtn.style.display = 'none';
+            document.getElementById('fileSection').style.display = 'block';
+        }
+
+        function openFileModal() {
+            document.getElementById('fileModal').classList.add('active');
+        }
+
+        function closeFileModal() {
+            document.getElementById('fileModal').classList.remove('active');
+            dialogBox2.style.display = 'block';
+            dialogBox2.style.animation = 'fadeInUp 0.6s ease forwards';
+        }
+
+        function openItemsModal() {
+            var modal = document.getElementById('itemsModal');
+            modal.classList.add('active');
+            var items = document.querySelectorAll('#itemsList .item-row');
+            var closeBtn = document.getElementById('itemsCloseBtn');
+            closeBtn.style.display = 'none';
+            items.forEach(function (item) { item.classList.remove('visible'); });
+            items.forEach(function (item, i) {
+                setTimeout(function () { item.classList.add('visible'); }, 300 + i * 350);
+            });
+            setTimeout(function () { closeBtn.style.display = 'block'; }, 300 + items.length * 350 + 400);
+        }
+
+        function closeItemsModal() {
+            document.getElementById('itemsModal').classList.remove('active');
+            if (dialogBox3.style.display === 'none' || !dialogBox3.style.display) {
+                dialogBox3.style.display = 'block';
+                dialogBox3.style.animation = 'fadeInUp 0.6s ease forwards';
+            }
+        }
+    </script>
+</body>
+</html>

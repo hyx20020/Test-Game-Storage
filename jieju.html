@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>接住碎花</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: url('7ceea230-1110-44c8-b6d9-6bac93cc9301.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            position: relative;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.7) 100%);
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 60px 24px 80px;
+        }
+
+        .page-title {
+            text-align: center;
+            color: rgba(255,255,255,0.85);
+            font-size: 1.15rem;
+            letter-spacing: 6px;
+            margin-bottom: 30px;
+        }
+        .page-title .sub {
+            display: block;
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 4px;
+            margin-top: 8px;
+        }
+
+        .text-container {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 36px 32px;
+        }
+
+        .text-body {
+            font-size: 0.9rem;
+            line-height: 2;
+            color: rgba(255,255,255,0.78);
+        }
+
+        .text-body p {
+            margin-bottom: 0.5em;
+            text-indent: 2em;
+        }
+        .text-body p.no-indent {
+            text-indent: 0;
+        }
+        .text-body p.em {
+            color: rgba(255,255,255,0.88);
+        }
+        .text-body p.dim {
+            color: rgba(255,255,255,0.55);
+        }
+        .text-body p.quote {
+            text-indent: 0;
+            padding-left: 16px;
+            border-left: 2px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.7);
+            font-style: italic;
+            margin: 12px 0;
+        }
+        .text-body p.scene {
+            text-indent: 0;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.85rem;
+            margin-top: 16px;
+        }
+
+        .end-btn {
+            display: block;
+            margin: 40px auto 0;
+            padding: 12px 40px;
+            color: rgba(255,255,255,0.75);
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 24px;
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(8px);
+        }
+        .end-btn:hover {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(255,255,255,0.08);
+        }
+
+        @media (max-width: 650px) {
+            .text-container { padding: 24px 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+
+    <div class="page">
+        <div class="page-title">
+            尾声
+            <span class="sub">零落成泥</span>
+        </div>
+
+        <div class="text-container">
+            <div class="text-body">
+                <p>我看着屏幕，很久都没有动。</p>
+                <p>宿舍里很安静，只有电脑风扇发出细微的声音。窗外已经黑了，楼下偶尔传来拖着行李箱离校的滚轮声，一阵一阵，越来越远。</p>
+                <p>我不知道自己是什么时候开始哭的。眼泪没有像电视剧里那样一下子涌出来，只是很慢很慢地落在触控板上，把屏幕映得有些模糊。我伸手去擦，才发现自己的手一直在发抖。</p>
+                <p class="em">原来这就是她最后留下来的话。</p>
+                <p class="no-indent">不是遗书。</p>
+                <p class="no-indent">不是控诉。</p>
+                <p class="no-indent">也不是告别。</p>
+                <p>我只是安安静静地把她这一辈子重新活了一遍。</p>
+                <p>我忽然想起，她曾经和我说过一句话。"其实我没什么故事。"</p>
+                <p>当时我还笑着说："谁没有故事啊。"</p>
+                <p class="em">原来不是没有，只是她从来没有告诉过我。</p>
+                <p>我开始一页一页翻那些聊天记录。</p>
+                <p>翻我们一起去唱片店的照片。</p>
+                <p>翻跨年夜拍下的烟花。</p>
+                <p>翻她偷拍我的那些照片。</p>
+                <p>翻共享文档里，我们一起计划毕业旅行时写下的一句句玩笑。</p>
+                <p class="em">原来那些我以为永远都会有下一次的事情，真的停在了"下一次"。</p>
+                <p>我一直以为，她只是最近太忙了。</p>
+                <p class="no-indent">忙着恋爱。</p>
+                <p class="no-indent">忙着论文。</p>
+                <p class="no-indent">忙着毕业。</p>
+                <p>我甚至还想，等毕业以后，我们再一起去旅行，把计划里的地方一个一个走完。</p>
+                <p class="em">可她没有等到。</p>
+                <p class="em">我也没有等到。</p>
+                <p>我终于明白，为什么那封信会托别人交给我。</p>
+                <p>为什么她给别人转了五十块钱，只为了确保那封信一定能送到。</p>
+                <p>为什么她把手机、电脑、日记、行李，全都留给了我。</p>
+                <p class="em">她不是在托付遗物。</p>
+                <p class="em">她是在托付一个答案。</p>
+                <p>她知道不会有人替她寻找答案。</p>
+                <p class="no-indent">父母不会。</p>
+                <p class="no-indent">学校不会。</p>
+                <p class="no-indent">导师不会。</p>
+                <p class="no-indent">那个口口声声说爱她的人不会。</p>
+                <p>所以，她把最后的机会交给了我。</p>
+                <p>我慢慢合上电脑。</p>
+                <p>桌上还放着那个摇滚乐队的贴纸的信。我忽然想起，我们第一次去唱片店的时候，她站在货架前，小心翼翼地问我：</p>
+                <p class="quote">"我们以后还会一起听很多很多歌吧？"</p>
+                <p>我当时回答了什么？</p>
+                <p class="dim">……</p>
+                <p class="dim">我想不起来了。</p>
+                <p>记忆原来真的会骗人。</p>
+                <p>它会留下很多无关紧要的小事，却偏偏带走那些最应该记住的话。</p>
+                <p>我站起身，把周黎晚的日记重新放进行李箱。</p>
+                <p>拉链拉上的那一刻，我忽然觉得，好像也把她的一生装了进去。</p>
+                <p>她这一生都在寻找一个能够接住自己的人。</p>
+                <p class="no-indent">小时候，她想找妈妈。</p>
+                <p class="no-indent">后来，她想找爸爸。</p>
+                <p class="no-indent">再后来，是李老师，是李晓弦，是导师……</p>
+                <p>她一直在相信，只要自己再努力一点，再懂事一点，再优秀一点，就会有人留下来，可是直到最后她都没有学会一件事。</p>
+                <p class="em">她从来不需要变成任何人的期待，才值得被爱。</p>
+                <p>我终于知道了她经历过什么，也终于知道，她为什么会死，可我却一点都没有觉得轻松。</p>
+                <p>因为知道真相的人，只剩下我了。</p>
+                <p>学校会按时举行毕业典礼，导师会继续带下一届学生，酒吧照样营业，所有人的生活都会继续。</p>
+                <p class="em">只有周黎晚，永远停在了二十三岁。</p>
+                <p>我靠在椅背上，疲惫地闭上眼。</p>
+                <p>不知道过了多久。</p>
+                <p>一阵风吹进来。</p>
+                <p>我睁开眼，看见了放在桌子最里面的那个牛皮纸信封。</p>
+                <p>直到这一刻，我才想起它。</p>
+                <p>那是今天下午，朋友交给我的那封信。</p>
+                <p>也是周黎晚托别人，无论如何都要送到我手里的那封信。</p>
+                <p>它安安静静地躺在那里。</p>
+                <p>我伸出手，把信拿了起来。</p>
+                <p class="em">很轻。</p>
+                <p class="em">轻得像里面什么都没有。</p>
+                <p class="em">又重得让我几乎拿不稳。</p>
+                <p>我忽然想起朋友的话。</p>
+                <p class="quote">"她说她有很重要的事情要去做。"<br>"来不及等你回消息。"</p>
+                <p>我低头看着自己的名字。</p>
+                <p class="em">"陈霜霜 收。"</p>
+                <p>那是周黎晚的字。</p>
+                <p>工工整整，一笔一画。</p>
+                <p>不知道为什么，我忽然不敢拆开了。</p>
+                <p>我已经看完了她的手机。</p>
+                <p>看完了她的日记。</p>
+                <p>看完了她最后几个月留下的所有痕迹。</p>
+                <p>我以为自己已经准备好接受她留下的一切。</p>
+                <p>可现在，我发现自己没有。</p>
+                <p class="em">因为只要打开这封信。</p>
+                <p class="em">这个世界上，就再也不会有周黎晚没有说出口的话了。</p>
+                <p>我把拇指放在信封边缘。</p>
+                <p>又慢慢收了回来。</p>
+                <p>我轻轻把信放回桌上。</p>
+                <p class="em">没有拆开。</p>
+                <p class="scene">窗外传来毕业典礼彩排的音乐。</p>
+                <p class="scene">风吹动信封的一角。</p>
+                <p class="scene">那枚小小的摇滚乐队贴纸，在夕阳下轻轻闪着光。</p>
+            </div>
+
+            <a href="xin.html" class="end-btn">不曾打开的信</a>
+<!-- ... existing code ... -->
+        </div>
+    </div>
+</body>
+</html>

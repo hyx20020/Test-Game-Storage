@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>笔记本电脑</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: url('7ceea230-1110-44c8-b6d9-6bac93cc9301.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            position: relative;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.7) 100%);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+            padding: 8px 20px;
+            color: rgba(255,255,255,0.7);
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            font-size: 0.82rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 50px 20px 60px;
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .left-panel {
+            width: 160px;
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 16px 0;
+        }
+
+        .app-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px 16px;
+            color: rgba(255,255,255,0.65);
+            background: transparent;
+            border: none;
+            font-size: 0.82rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        .app-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+        .app-btn.active {
+            color: #fff;
+            background: rgba(255,255,255,0.1);
+            border-left-color: rgba(255,255,255,0.6);
+        }
+        .app-btn img {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .right-panel {
+            flex: 1;
+            min-height: 500px;
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .right-content {
+            display: none;
+            width: 100%;
+            color: rgba(255,255,255,0.85);
+        }
+        .right-content.active { display: block; }
+
+        .placeholder-text {
+            color: rgba(255,255,255,0.3);
+            font-size: 0.9rem;
+            text-align: center;
+            letter-spacing: 3px;
+        }
+
+        /* 文件夹 */
+        .file-list { list-style: none; }
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.75);
+            font-size: 0.88rem;
+            transition: all 0.3s ease;
+        }
+        .file-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+        .file-item .file-icon { font-size: 1.1rem; }
+        .file-item.clickable {
+            cursor: pointer;
+            color: rgba(100,200,255,0.85);
+        }
+        .file-item.clickable:hover { color: rgba(100,200,255,1); }
+
+        /* 浏览器标签 */
+        .browser-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .browser-tab {
+            padding: 10px 20px;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .browser-tab:hover { color: rgba(255,255,255,0.8); }
+        .browser-tab.active {
+            color: #fff;
+            border-bottom-color: rgba(100,200,255,0.7);
+        }
+        .browser-panel { display: none; }
+        .browser-panel.active { display: block; }
+
+        /* 搜索历史 */
+        .search-history { list-style: none; }
+        .search-item {
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.7);
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .search-item .search-icon { color: rgba(255,255,255,0.3); font-size: 0.9rem; }
+        .search-item:last-child { color: rgba(255,120,120,0.8); }
+        .search-item:nth-last-child(2) { color: rgba(255,150,150,0.75); }
+
+        /* 登录框 */
+        .login-box {
+            max-width: 340px;
+            margin: 40px auto;
+            text-align: center;
+        }
+        .login-box .login-icon { font-size: 2.5rem; margin-bottom: 16px; }
+        .login-box .login-title {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.88rem;
+            margin-bottom: 12px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+        .login-box input:focus { border-color: rgba(255,255,255,0.5); }
+        .login-box input::placeholder { color: rgba(255,255,255,0.25); }
+        .login-box .login-btn {
+            width: 100%;
+            padding: 10px;
+            color: #fff;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 20px;
+            font-size: 0.88rem;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+        }
+        .login-box .login-btn:hover { background: rgba(255,255,255,0.2); }
+        .login-box .error-msg {
+            color: rgba(255,100,100,0.8);
+            font-size: 0.8rem;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+        /* 日记/文档内容 */
+        .diary-content {
+            max-height: 450px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            line-height: 1.85;
+            color: rgba(255,255,255,0.78);
+        }
+        .diary-content::-webkit-scrollbar { width: 3px; }
+        .diary-content::-webkit-scrollbar-track { background: transparent; }
+        .diary-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+        .diary-content p {
+            margin-bottom: 0.4em;
+            text-indent: 2em;
+        }
+        .diary-content .date-title {
+            text-indent: 0;
+            color: rgba(255,255,255,0.9);
+            font-weight: 500;
+            margin-top: 1.2em;
+            margin-bottom: 0.6em;
+        }
+        .diary-content .date-title:first-child { margin-top: 0; }
+
+        .next-btn {
+            display: block;
+            margin: 30px auto 0;
+            padding: 10px 36px;
+            color: #fff;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 20px;
+            font-size: 0.88rem;
+            letter-spacing: 3px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .next-btn:hover { background: rgba(255,255,255,0.2); }
+
+        /* 弹窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: rgba(30,30,30,0.95);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 400px;
+            width: 85%;
+            text-align: center;
+        }
+        .modal-box .hint-icon { font-size: 2rem; margin-bottom: 12px; }
+        .modal-box .hint-text {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.92rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+        .modal-box .modal-close-btn {
+            padding: 8px 28px;
+            color: rgba(255,255,255,0.7);
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .modal-box .modal-close-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+        @media (max-width: 650px) {
+            .main-layout { flex-direction: column; }
+            .left-panel {
+                width: 100%;
+                display: flex;
+                flex-wrap: wrap;
+                padding: 10px;
+                gap: 4px;
+            }
+            .app-btn {
+                width: auto;
+                padding: 8px 12px;
+                border-left: none;
+                border-bottom: 2px solid transparent;
+                font-size: 0.75rem;
+            }
+            .app-btn.active {
+                border-left-color: transparent;
+                border-bottom-color: rgba(255,255,255,0.6);
+            }
+            .right-panel { min-height: 400px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <a href="遗物.html" class="back-btn">← 返回</a>
+
+    <div class="page">
+        <div class="main-layout">
+            <div class="left-panel">
+                <button class="app-btn" onclick="switchApp('folder', this)">
+                    <span style="font-size:1.2rem;">📁</span>文件夹
+                </button>
+                <button class="app-btn" onclick="switchApp('browser', this)">
+                    <span style="font-size:1.2rem;">🌐</span>浏览器
+                </button>
+                <button class="app-btn" onclick="switchApp('diary', this)">
+                    <img src="日记.png" alt="">私人日记
+                </button>
+                <button class="app-btn" onclick="switchApp('secret', this)">
+                    <img src="私密文档.png" alt="">私密文件
+                </button>
+            </div>
+
+            <div class="right-panel">
+                <p class="placeholder-text" id="placeholder">— 选择左侧应用 —</p>
+
+                <!-- 文件夹 -->
+                <div class="right-content" id="content-folder">
+                    <ul class="file-list">
+                        <li class="file-item"><span class="file-icon">📄</span>论文V1.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>论文V2.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>论文V3.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>论文V4.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>论文V5.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>论文V6.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>论文V7.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>论文V8.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>论文V9.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>论文V10.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>论文V11.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>最终版.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>最终版（修改）.docx</li>
+                        <li class="file-item"><span class="file-icon">📄</span>最终版（真的最终）.docx</li>
+                        <li class="file-item clickable" onclick="window.location.href='jihua.html'"><span class="file-icon">📋</span>毕业旅行计划（编辑于6.2日）</li>
+                    </ul>
+                </div>
+
+                <!-- 浏览器 -->
+                <div class="right-content" id="content-browser">
+                    <div class="browser-tabs">
+                        <div class="browser-tab active" onclick="switchBrowserTab('jiaowu', this)">
+                            <img src="梨州文理学院教务系统.png" style="width:16px;height:16px;border-radius:3px;vertical-align:middle;margin-right:4px;" alt="">教务系统
+                        </div>
+                        <div class="browser-tab" onclick="switchBrowserTab('weibo', this)">
+                            <img src="围脖.png" style="width:16px;height:16px;border-radius:3px;vertical-align:middle;margin-right:4px;" alt="">围脖
+                        </div>
+                        <div class="browser-tab" onclick="switchBrowserTab('history', this)">🔍 搜索历史</div>
+                    </div>
+
+                    <!-- 教务系统 -->
+                    <div class="browser-panel active" id="bt-jiaowu">
+                        <div class="login-box">
+                            <div class="login-icon">🎓</div>
+                            <div class="login-title">梨州文理学院教务系统</div>
+                            <input type="text" id="jwAccount" placeholder="请输入学生学号">
+                            <input type="password" id="jwPassword" placeholder="姓名首字母缩写+学号后四位">
+                            <button class="login-btn" onclick="checkJiaowu()">点击登录</button>
+                            <div class="error-msg" id="jwError"></div>
+                        </div>
+                    </div>
+
+                    <!-- 围脖 -->
+                    <div class="browser-panel" id="bt-weibo">
+                        <div class="login-box">
+                            <div class="login-icon">📱</div>
+                            <div class="login-title">围脖登录</div>
+                            <input type="text" id="wbAccount" placeholder="请输入围脖账号">
+                            <input type="password" id="wbPassword" placeholder="请输入密码">
+                            <button class="login-btn" onclick="checkWeibo()">登录</button>
+                            <div class="error-msg" id="wbError"></div>
+                        </div>
+                    </div>
+
+                    <!-- 搜索历史 -->
+                    <div class="browser-panel" id="bt-history">
+                        <ul class="search-history">
+                            <li class="search-item"><span class="search-icon">🔍</span>论文怎么修改</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>本科论文一直不过怎么办</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>导师不给意见怎么办</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>男朋友越来越冷淡</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>为什么别人突然不回消息</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>二辩通过率</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>延期毕业还能找工作吗</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>成年人每天睡四小时会怎样</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>怎么和朋友道歉</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>原生家庭</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>怎么集中注意力</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>怎么判断自己是否得了抑郁症</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>跳楼会疼吗</li>
+                            <li class="search-item"><span class="search-icon">🔍</span>自杀会影响别人吗</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 私人日记 -->
+                <div class="right-content" id="content-diary">
+                    <div class="diary-content">
+                        <p class="date-title">2022年9月18日 星期日 阴</p>
+                        <p>大学开学已经两个星期了。</p>
+                        <p>如果是高中的我，一定会觉得现在的生活很好。终于离开了那个让我喘不过气的家，终于不用每天听见饭桌上的比较，不用小心翼翼地看那个女人的脸色，也不用每天盼着周末才能去见妈妈。我曾经无数次幻想大学生活，幻想自己会在新的城市重新开始，认识新的朋友，拥有新的圈子，过去那些不好的事情都会像火车窗外的风景一样，被远远甩在身后。</p>
+                        <p>可真正到了这里，我才发现，原来人是没有办法把自己丢在过去的。</p>
+                        <p>第一天进宿舍的时候，我站在门口，提着两个很大的行李箱，紧张得手心全是汗。室友们已经来了两个，她们笑着和我打招呼，帮我搬东西，问我家是哪儿的，喜欢吃什么，还邀请我一起去超市买生活用品。</p>
+                        <p>她们真的很好。</p>
+                        <p>我一直都知道，她们没有任何人对我不好。</p>
+                        <p>可是每当她们说话的时候，我总是慢半拍，不知道什么时候该笑，也不知道什么时候该接话。她们聊高中同学，聊电视剧，聊偶像，聊军训教官，聊未来想去哪里旅游，我坐在旁边，像一个刚学会说话的人，明明听得懂每一句，却不知道自己该说些什么。</p>
+                        <p>我发现自己越来越喜欢笑。</p>
+                        <p>不是因为开心，只是笑好像是最安全的回答。</p>
+                        <p>别人说什么，我就笑一下。</p>
+                        <p>别人开玩笑，我也笑一下。</p>
+                        <p>别人问我意见，我就说："都可以。"</p>
+                        <p>时间久了，连我自己都不知道，我到底是真的觉得"都可以"，还是只是害怕说错话。</p>
+                        <p>晚上熄灯以后，她们躺在床上聊天，从小时候一直聊到大学。我安静地躺在床上，戴着耳机，假装自己已经睡着了。</p>
+                        <p>其实和高中一样，耳机里什么也没有放。</p>
+                        <p>我只是觉得，只要戴着耳机，就不用担心别人突然叫我加入她们的话题。</p>
+                        <p>她们后来笑着说："黎晚好安静啊。"</p>
+                        <p>另一个人回答："可能慢热吧。"</p>
+                        <p>我没有解释。</p>
+                        <p>我只是不会。</p>
+                        <p>不会主动找别人聊天，不会自然地融进一群人，不会在别人开心的时候加入，不会在别人难过的时候安慰。我好像把这些能力，全都弄丢在小时候了。</p>
+                        <p>有一天晚上，我突然想到小学的时候。</p>
+                        <p>那时候下课，我也总是一个人坐在座位上，看着别人追逐打闹。后来到了高中，依旧是一个人戴着耳机坐公交，一个人吃饭，一个人放学。我一直以为，那只是因为学校不好，因为环境不好，因为我还没有遇见合适的人。</p>
+                        <p>可是现在呢？</p>
+                        <p>大学已经是一个全新的地方了。</p>
+                        <p>这里没有认识我的人，没有人知道我的过去，没有人知道我来自什么样的家庭，也没有人知道我曾经发生过什么。</p>
+                        <p>可我还是那个站在人群外面的人。</p>
+                        <p>直到这一刻，我才第一次承认一件让我很害怕的事情。</p>
+                        <p>也许问题从来都不是环境。</p>
+                        <p>而是我已经不会交朋友了。</p>
+                        <p>不是没有人愿意靠近我。</p>
+                        <p>而是当别人靠近的时候，我总会下意识往后退一点。我害怕说错话，害怕被讨厌，害怕别人觉得我很奇怪。我总是在心里反复斟酌一句话该怎么说，等终于想好，话题已经结束了。</p>
+                        <p>后来，她们一起去食堂，一起去上课，一起去图书馆，一起拍照，一起发朋友圈。</p>
+                        <p>后来慢慢地，她们形成了属于自己的默契。</p>
+                        <p>而我，也形成了属于自己的习惯。</p>
+                        <p>一个人去食堂，一个人去图书馆，一个人去操场散步，一个人坐在宿舍楼下发呆。</p>
+                        <p>偶尔妈妈打电话来，问我大学怎么样，有没有交到新朋友。</p>
+                        <p>我笑着说："挺好的，室友都很好，我们每天都在一起。"</p>
+                        <p>妈妈听起来很高兴。</p>
+                        <p>她说："那就好，妈妈一直担心你适应不了。"</p>
+                        <p>我也笑着说："放心吧，我过得很好。"</p>
+                        <p>挂断电话以后，我坐在宿舍阳台，看着楼下三三两两结伴回来的同学，忽然觉得胸口空了一块。</p>
+                        <p>我还是没有告诉妈妈。</p>
+                        <p>不是因为我想骗她。</p>
+                        <p>只是我已经习惯了，把所有失望都留给自己。</p>
+                        <p>小时候我以为，离开那个家，我的人生就会重新开始。</p>
+                        <p>现在我终于明白，人生不会因为换了一个地方就自动变好。</p>
+
+                        <p class="date-title">2023年6月15日 星期四 雨</p>
+                        <p>我最近开始抽烟了。</p>
+                        <p>准确地说，是学会了。</p>
+                        <p>第一口烟很呛，呛得眼泪一直流。我原本以为抽烟的人都是因为喜欢烟的味道，可后来才知道，没有人会喜欢烟。那天放学以后，一个人坐在学校后街，看见旁边有人点燃了一支烟，我鬼使神差地也买了一包。第一口烟呛得我眼泪都流了出来，烟草的味道又苦又涩，远没有电视剧里演得那么潇洒。我后来才明白，其实没有多少人是真的喜欢烟的味道，就像没有多少人是真的喜欢酒精一样，人们喜欢的只是烟雾升起来以后脑子变得迟钝的那几分钟，那几分钟里，好像所有事情都可以暂时离自己远一点，孤独也会被压下去一点。</p>
+                        <p>大学已经快一年了。宿舍的人还是很好，会叫我一起去食堂，一起上课，一起拿快递。她们从来没有孤立过我，只是她们彼此之间越来越熟，而我始终像一个后来才坐上这张桌子的人。她们知道彼此小时候的故事，知道彼此喜欢什么颜色，知道谁失恋了，谁生日快到了，而我知道的，只是她们的名字。</p>
+                        <p>有时候我会突然发现，一整天除了老师点名，我几乎没有和任何人说过一句完整的话。</p>
+                        <p>我开始一个人喝酒。</p>
+                        <p>买最便宜的啤酒，坐在学校后街，或者回到宿舍楼下，慢慢喝完，酒精会让我脑子变得迟钝一点，这样就不会一直想着，为什么自己总是融不进去。</p>
+                        <p>后来有一天，我没有回学校，只是漫无目的地在街上走。那天下着一点小雨，路上的行人都走得很快，只有我不知道自己该去哪里。我走进了一条从来没有去过的小巷，在巷子的尽头，看见了一家很小的清吧。门口没有闪烁的霓虹灯，没有站在外面招揽客人的服务员，也没有震耳欲聋的音乐，只有一块木质招牌静静地挂在那里，店里传出来的吉他声隔着玻璃，显得有些遥远。</p>
+                        <p>我不知道为什么，就推门走了进去。</p>
+                        <p>店里的人很少，那家店和我想象中的酒吧完全不一样，灯光是暖黄色的，空气里混着一点酒精和木头的味道，音响里放着我从来没有认真听过的摇滚乐。以前我一直觉得摇滚只是吵闹，可那天第一次安安静静地坐在那里，我才发现，那些旋律里好像藏着很多说不出口的情绪，有愤怒，也有孤独，还有一些说不清楚的遗憾。</p>
+                        <p>老板站在吧台后面擦杯子，看见我，只是笑了一下。</p>
+                        <p>他说："第一次来？"</p>
+                        <p>我点点头。</p>
+                        <p>他说："想喝点什么？"</p>
+                        <p>我说："随便。"</p>
+                        <p>他说："那可不行，酒不能随便。"</p>
+                        <p>这是我们说的第一句话。</p>
+                        <p>后来他给我调了一杯很淡的酒。</p>
+                        <p>他说，第一次喝这个比较合适。</p>
+                        <p>我坐在吧台，一直没有说话。</p>
+                        <p>过了一会儿，他忽然问我：</p>
+                        <p>"今天过得怎么样？"</p>
+                        <p>我愣住了。</p>
+                        <p>我发现自己竟然不知道该怎么回答。</p>
+                        <p>因为已经太久太久，没有人这样问过我。</p>
+                        <p>爸爸不会。</p>
+                        <p>妈妈每次打电话，都更关心我有没有吃饭、有没有钱。</p>
+                        <p>室友会问我要不要一起上课，却不会问我今天开不开心。</p>
+                        <p>老师只会问成绩。</p>
+                        <p>可是他问的是：</p>
+                        <p>今天过得怎么样？</p>
+                        <p>这句话普通得不能再普通。</p>
+                        <p>可那一瞬间，我鼻子突然有点酸。</p>
+                        <p>我没有回答。</p>
+                        <p>他也没有追问。</p>
+                        <p>只是把音乐声音调小了一点。</p>
+                        <p>后来他说，他喜欢摇滚很多年了。</p>
+                        <p>他说，很多人觉得摇滚是在愤怒，其实很多摇滚是在和自己说话。</p>
+                        <p>他说，人难过的时候，总要有一个地方可以发出声音。</p>
+                        <p>我第一次认真听别人讲摇滚。</p>
+                        <p>也是第一次觉得，原来音乐不是为了好听。</p>
+                        <p>它是在替那些说不出口的人说话。</p>
+                        <p>那天晚上，我没有喝醉。</p>
+                        <p>可是离开的时候，整个人轻松了很多。</p>
+                        <p>后来我开始经常去那家清吧。</p>
+                        <p>有时候只是坐着听歌。</p>
+                        <p>有时候和老板聊天。</p>
+                        <p>他说话很慢，总是认真听我把一句话说完，不会打断我，也不会急着给我建议。</p>
+                        <p>很多时候，我只是说一些很无聊的小事。</p>
+                        <p>比如今天食堂的菜不好吃。</p>
+                        <p>比如作业忘记交被班长催了。</p>
+                        <p>比如今天公交车坐过站了。</p>
+                        <p>他都会认真听。</p>
+                        <p>然后说："这样啊。"</p>
+                        <p>或者笑着说："辛苦了。"</p>
+                        <p>我后来想了很久。</p>
+                        <p>为什么我会那么喜欢去那里。</p>
+                        <p>不是因为酒。</p>
+                        <p>不是因为摇滚。</p>
+                        <p>甚至不是因为老板。</p>
+                        <p>而是因为在那里，我第一次觉得，自己说的话，是有人会认真听的。</p>
+                        <p>从小到大，我一直在努力成为别人期待的样子。</p>
+                        <p>乖一点。</p>
+                        <p>懂事一点。</p>
+                        <p>安静一点。</p>
+                        <p>可是没有人问过我，我真正是什么样子。</p>
+
+                        <p class="date-title">2023年11月26日 星期日 晴</p>
+                        <p>如果有人问我，今年发生过最幸运的事情是什么，我想答案应该不是学会了抽烟，也不是第一次走进那家清吧，更不是后来越来越熟悉那些摇滚乐队的名字，而是在这些看似毫无关联的事情之后，我终于认识了一个可以称得上朋友的人。</p>
+                        <p>第一次去那家清吧的时候，我什么都不懂，只是坐在角落里安静地听歌。后来去得次数多了，老板偶尔会和我聊一些乐队，聊演出，聊音乐节，也会推荐我去听一些以前从来没有听过的歌。我慢慢发现，原来摇滚并不是我以前以为的那样只有愤怒和呐喊，它也可以很温柔，很克制，很诚实，它会把很多人说不出口的话唱出来，也会告诉那些孤独的人，他们其实并不是唯一一个这样活着的人。</p>
+                        <p>我开始慢慢去了解这些音乐，也开始关注学校里有没有和摇滚有关的活动。一次偶然，我在学校的公众号里看见音乐研习社招新的消息，犹豫了很久，还是抱着试一试的心态去了。其实去之前我已经做好了心理准备，我觉得自己大概还是会像以前一样，坐在角落，看着别人聊得很开心，然后一个人安安静静地离开。</p>
+                        <p>可是那天，好像和以前有一点不一样。</p>
+                        <p>社团活动结束以后，一个扎着高马尾的女生主动走到我旁边，低头看了一眼我包上的乐队徽章，笑着问我："你也喜欢他们？"</p>
+                        <p>我愣了一下，点了点头。</p>
+                        <p>她很自然地坐到我旁边，开始和我聊起前段时间刚发布的新专辑，聊她第一次去Live House时紧张得一句歌词都不会唱，整个聊天的过程，我几乎没有任何需要刻意寻找话题的时候，因为她说的每一句，我都想回答，而我说出口的话，她也都会认真听。</p>
+                        <p>后来我才知道，她叫陈霜霜，是和我同一届的学生。</p>
+                        <p>那天活动结束以后，我们一起走回宿舍。已经是深秋了，校园里的梧桐叶落了一地，我们踩着满地的落叶，走得很慢，聊音乐，聊电影，也聊一些小时候的事情。我忽然发现，自己已经很久没有因为聊天而忘记时间了。</p>
+                        <p>后来，我们开始一起去音乐社排练室听别人练乐队，一起去校门口吃烧烤，一起攒钱买喜欢乐队的周边，一起为了抢演出的票守在手机前刷新页面。有时候什么也不做，只是在学校湖边坐一下午，各自戴着一只耳机听同一首歌，也不会觉得尴尬。</p>
+                        <p>我慢慢发现，真正的朋友好像并不是每天都黏在一起的人，也不是必须分享所有秘密的人。她不会逼着我变得开朗，也不会因为我沉默就觉得无聊，她只是很自然地接受了我本来的样子。有时候我一句话都不说，她也能坐在旁边安安静静地陪着我；有时候我突然想说很多，她也会一直听到最后。</p>
+                        <p>我以前一直觉得，交朋友是一件很难的事情，难到必须拼命迎合别人，拼命让自己变得讨人喜欢，才有资格留在别人身边。可是认识霜霜以后，我第一次觉得，原来真正舒服的关系不是努力维持出来的，而是在一起的时候，不需要一直担心自己是不是说错了话，也不用害怕下一秒就会被讨厌。</p>
+                        <p>有一天晚上，我们坐在学校操场的看台上听歌。风很大，耳机里的音乐刚好放到那句歌词："总有人会在你的世界里，陪你走一段路。"</p>
+                        <p>霜霜忽然转过头笑着问我："黎晚，你以前是不是一直都一个人？"</p>
+                        <p>我没有回答。</p>
+                        <p>"我猜到啦！他们肯定都是看你平常不怎么说话，以为你很高冷呢。真是没眼光，和我们黎晚聊起来可比谁都舒服。"她伸了个懒腰，也没等我回答，自顾自的跟着音乐的词哼了起来。</p>
+                        <p>有人能够看见我的孤独，而不是误以为那只是安静。</p>
+                        <p>后来回宿舍的路上，心里却觉得很轻。原来这些年，我一直不是不会交朋友，我只是一直没有遇见那个愿意停下来等我的人。</p>
+
+                        <p class="date-title">2024年5月21日 星期二 阴</p>
+                        <p>今天回宿舍以后，虽然喝了两杯酒，但我没有一点困意。</p>
+                        <p>窗帘没有拉严，外面的路灯透进来一点点光，照在天花板上，我翻来覆去看了很久，脑子里一直都是他说的那句话。</p>
+                        <p>他说："黎晚，我们试试吧。"</p>
+                        <p>他说得很平静，没有电视剧里的鲜花，也没有电影里的表白仪式，只是在我准备离开的时候，忽然叫住了我，问我愿不愿意和他在一起。</p>
+                        <p>我站在门口愣了很久。</p>
+                        <p>其实我不是没有想过会有这么一天。</p>
+                        <p>不知道从什么时候开始，我越来越习惯去那家清吧，下课以后会去，周末也会去，有时候只是坐在那里听音乐，有时候会和他聊很久很久，从学校里的事情聊到小时候，从摇滚乐聊到人生。他好像永远有耐心听我把一句话说完，也从来不会因为我沉默就觉得尴尬。有时候我只是坐在那里发呆，他也不会催我点酒，只会把音乐放轻一点，然后问我要不要尝尝今天新调的酒。</p>
+                        <p>我不知道这是喜欢，还是一种习惯。</p>
+                        <p>只是后来我发现，每次遇见什么事情，我都会下意识想去告诉他。论文写得顺利的时候想告诉他，考试结束的时候想告诉他，哪怕只是今天食堂的饭很好吃，我都会觉得，如果晚上能去店里和他说一句就好了。</p>
+                        <p>这样的感觉，我以前从来没有拥有过。</p>
+                        <p>可是今天，当他真的站在我面前，说出那句话的时候，我却害怕了。</p>
+                        <p>因为我们相差十三岁。</p>
+                        <p>十三岁到底有多大呢？</p>
+                        <p>大到他已经工作很多年，有自己的店，有自己的生活，而我才刚刚读大学，还在为了考试和作业发愁；大到他经历过很多事情，而我甚至还不知道毕业以后的人生会是什么样子；大到如果把我们的年龄写出来，很多人第一反应都会觉得不合适。</p>
+                        <p>我回到宿舍以后，第一次认真去搜索年龄差十三岁的恋爱。</p>
+                        <p>网上有人说，年龄不是问题，只要彼此真心相爱。</p>
+                        <p>也有人说，阅历差距太大的人，最后一定走不到一起。</p>
+                        <p>我看了很久，把手机关掉，又重新打开。</p>
+                        <p>后来霜霜给我发消息，问我要不要一起去吃夜宵。</p>
+                        <p>我盯着聊天框很久，最后还是说自己今天有点累。</p>
+                        <p>其实我不是累。</p>
+                        <p>我只是突然不知道该问谁。</p>
+                        <p>爸爸不会告诉我什么样的人值得喜欢。</p>
+                        <p>妈妈会担心。</p>
+                        <p>而我已经很多年，没有真正向别人请教过感情。</p>
+                        <p>于是我开始回想这一年来发生的事情。</p>
+                        <p>我想起第一次走进那家店的时候，他问我："今天过得怎么样？"</p>
+                        <p>想起我第一次认真听摇滚，也是他一句一句讲给我听。</p>
+                        <p>想起每次我说作业不出来的时候，他都会安慰我，说慢慢来，不着急。</p>
+                        <p>想起冬天我感冒的时候，他会提前把热水放到我面前。</p>
+                        <p>想起我生日那天，他记得连我自己都忘了的日期，在店里偷偷放了一首我最喜欢的歌。</p>
+                        <p>我忽然发现，这一年里，他几乎参与了我所有开心和难过的时候。</p>
+                        <p>我开始觉得，一个真正喜欢你的人，大概就是这样吧。</p>
+                        <p>会听你说话，会记住你的喜好，会在你难过的时候陪着你。</p>
+                        <p>那天晚上，我想了很多很多。</p>
+                        <p>想到小时候，我一直觉得自己不会被人坚定地选择；想到大学以后，我也一直觉得自己只是别人生活里的过客；想到这么多年，好像第一次有人认真地走向我，没有因为我的沉默离开，也没有因为我的过去嫌弃我。</p>
+                        <p>如果这都不是喜欢，那什么才是呢？</p>
+                        <p>凌晨两点，我还是没有睡着。</p>
+                        <p>我拿起手机，给他发了一条消息。</p>
+                        <p>只有一个字。</p>
+                        <p>"好。"</p>
+                        <p>发出去以后，我盯着屏幕看了很久。</p>
+                        <p>他很快回复了。</p>
+                        <p>"早点睡。"</p>
+                        <p>后面跟着一个笑脸。</p>
+                        <p>那一刻，我忽然觉得心里一直空着的地方，好像终于被什么填满了。</p>
+                        <p>我开始相信，年龄其实没有那么重要。</p>
+                        <p>真正重要的是，在这个世界上，有一个人愿意认真听你说话，愿意接住你的情绪，愿意在你最孤独的时候告诉你，你不是一个人。</p>
+                        <p>爱情应该是不需要计算年龄、身份和未来的，只要两个人是真心喜欢彼此，就一定可以走到最后。</p>
+
+                        <p class="date-title">2025年7月18日 星期五 晴</p>
+                        <p>今天终于把宿舍里的东西全部搬完了。</p>
+                        <p>办理校外住宿手续的时候，老师问我是不是确定要搬出去，我点了点头，签下名字的那一刻，忽然有一种很奇怪的感觉，好像大学生活已经提前结束了一半。宿舍里那张睡了三年的床空了下来，柜子也被我擦得干干净净，临走的时候，室友和我说以后常回来玩，我笑着答应了，可心里知道，大概不会了。</p>
+                        <p>下午，他开车来学校接我。</p>
+                        <p>我的东西很多，两个行李箱，一个收纳箱，还有几袋零零散散的杂物。他一边帮我搬，一边笑着说："你怎么这么能攒东西？"</p>
+                        <p>我也笑了。</p>
+                        <p>其实很多东西根本没有什么用，只是舍不得丢。有些是高中一直带着的小摆件，有些是和霜霜一起买的乐队贴纸，还有妈妈去年给我织的一条围巾。我一直觉得，人总要有一点东西陪着自己，不然换一个地方，就真的什么都没有了。</p>
+                        <p>车开到他家楼下的时候，我突然有点紧张。</p>
+                        <p>这不是我第一次来这里，却是第一次真正住进来。</p>
+                        <p>他帮我把最后一个箱子搬进卧室，然后很自然地说了一句："以后这里就是你的家了。"</p>
+                        <p>家。</p>
+                        <p>我已经很多年没有认真想过这个字了。</p>
+                        <p>小时候的那个家，在父母离婚以后就碎掉了；后来父亲再婚，那个房子更像一个让我睡觉的地方，而不是可以让我安心待着的地方。大学宿舍虽然住了三年，可那里终究属于学校，毕业以后还是要离开。</p>
+                        <p>可现在，好像终于有了一个属于自己的地方。</p>
+                        <p>我们一起整理房间，一起把我的书一本一本放进书架，把衣服挂进衣柜，把牙刷放到同一个漱口杯旁边。我看着衣柜里两个人的衣服挨在一起，看着卫生间里并排摆放的洗漱用品，忽然觉得生活好像真的进入了另一个阶段。</p>
+                        <p>晚上，我们一起去了超市。</p>
+                        <p>我推着购物车，像所有普通情侣一样，站在货架前认真讨论买哪种牛奶更便宜，哪种洗衣液味道更好闻。他会把我偷偷放进去的零食又放回货架上，笑着说不能天天吃垃圾食品，我又趁他转身的时候放回去，两个人像小孩子一样闹来闹去。</p>
+                        <p>那天晚上，我第一次给他做饭。</p>
+                        <p>其实我不会做什么复杂的菜，只照着手机里的视频炒了一盘西红柿炒鸡蛋，盐放得有点多，鸡蛋炒的好咸了。我一直很担心他会嫌弃，可他却把菜吃得干干净净，还笑着说："以后慢慢学，我们有的是时间。"</p>
+                        <p>"我们有的是时间。"</p>
+                        <p>那句话我一直记到现在。</p>
+                        <p>吃完饭以后，我们一起窝在沙发上看电影，电影演到一半，他靠着我的肩膀睡着了。我没有叫醒他，只是轻轻把电视声音调小，然后拿起旁边的毯子盖在他身上。</p>
+                        <p>房间很安静，窗外偶尔传来汽车经过的声音。</p>
+                        <p>我忽然觉得，原来幸福真的可以这么简单。</p>
+                        <p>不用很大的房子，不用很多钱，也不用轰轰烈烈，只要每天醒来的时候，有一个人在身边，有人一起买菜、一起吃饭、一起讨论明天早餐吃什么，就已经很好了。</p>
+                        <p>我甚至开始认真幻想未来。</p>
+                        <p>等毕业以后找一份工作，等他的小店生意慢慢稳定下来，我们可以一起养一只猫，再把阳台种满花。我第一次觉得，未来不是一片空白，而是一件可以慢慢计划的事情。</p>
+                        <p>原来我一直想要的，从来不是多么惊天动地的人生。</p>
+                        <p>我只是想拥有一个真正属于自己的家。</p>
+                        <p>而那天的我，真的相信，自己终于找到了。</p>
+
+                        <p class="date-title">2025年2月28日 星期六 阴</p>
+                        <p>今天整理厨房的时候，我忽然发现，冰箱里所有东西都是我买的。</p>
+                        <p>其实这本来不是什么值得记录的事情，可我还是站在那里愣了很久，因为我突然想不起，上一次他主动说要一起去超市，是什么时候了。</p>
+                        <p>刚搬进来的时候，我们什么事情都是一起做的。</p>
+                        <p>一起买菜，一起做饭，一起打扫卫生，一起窝在沙发上看电影。哪怕只是下楼扔垃圾，也会两个人一起去。那时候我总觉得，两个人一起生活，原来就是这样平淡又幸福。</p>
+                        <p>不知道从什么时候开始，这些事情慢慢都变成了我一个人在做。</p>
+                        <p>他越来越忙。</p>
+                        <p>店里的生意没有想象中那么好，每天晚上关门都很晚，两点关门，两点半才能到家。他常常一进门就把钥匙往鞋柜上一扔，脱掉外套，疲惫地坐在沙发上，说一句："今天累死了。"</p>
+                        <p>我开始心疼他。</p>
+                        <p>于是我会提前做好饭等他回来，会把家里收拾得干干净净，会把他的衣服洗好晾好，再整整齐齐叠进衣柜。我觉得这些都没什么，本来两个人生活，总要有人多做一点。</p>
+                        <p>可后来，他越来越少说谢谢了。</p>
+                        <p>有一天，我因为在学校改论文，忘记提前做饭。他回到家打开冰箱，看了我一眼，只是淡淡地说："今天没做饭？"</p>
+                        <p>我连忙解释，说导师临时发了消息，要修改论文。</p>
+                        <p>他说："那你可以早点起来做。"</p>
+                        <p>他说得很平静，没有发火，也没有责怪我。</p>
+                        <p>可不知道为什么，我心里忽然有一点难受。</p>
+                        <p>后来类似的事情越来越多。</p>
+                        <p>厨房水池里有碗，他会说："记得洗一下。"</p>
+                        <p>客厅地板有一点灰，他会说："今天是不是没拖地？"</p>
+                        <p>洗衣机里的衣服忘记晾，他会提醒我："放久了会有味道。"</p>
+                        <p>这些话都很普通。</p>
+                        <p>普通到任何人听见，都不会觉得有什么问题。</p>
+                        <p>可我渐渐发现，他已经很少再问我今天过得怎么样了。</p>
+                        <p>以前我去学校的时候，他会问我什么时候下课；后来，他只会问："晚上吃什么？"</p>
+                        <p>以前我说论文改不出来，他会陪着我聊很久；后来，他只是头也不抬地说："别想那么多。"</p>
+                        <p>我们还是住在一起。</p>
+                        <p>还是睡在同一张床上。</p>
+                        <p>还是每天都会见面。</p>
+                        <p>可不知道为什么，我却越来越觉得，我们之间隔着一段很远很远的距离。</p>
+                        <p>有时候晚上关灯以后，我躺在他身边，听着他均匀的呼吸声，会忍不住想，他是不是没有以前那么喜欢我了。</p>
+                        <p>可这个念头刚冒出来，我又会立刻否定自己。</p>
+                        <p>他只是太累了。</p>
+                        <p>他每天工作到凌晨，当然没有精力聊天。</p>
+                        <p>我应该理解他。</p>
+                        <p>我应该懂事一点。</p>
+
+                        <p class="date-title">2026年3月27日 星期五 阴</p>
+                        <p>毕业论文正式开始了。</p>
+                        <p>寒假的时候，我其实一直在期待这件事情。开题名单公布以后，我发现自己的指导老师竟然是王萱老师，我还反复确认了好几遍名字，生怕自己看错了。她教过我两门专业课，大二和大三的时候，我一直很喜欢听她上课。她讲话不快，总是会把一个很复杂的问题慢慢拆开讲清楚，课堂上也很少摆老师的架子。我曾经觉得，如果以后写论文能分到她手里，大概会是一件很幸运的事情。</p>
+                        <p>所以知道是她的时候，我是真的高兴。</p>
+                        <p>我甚至觉得，大学最后这一段路，应该不会太难走了。</p>
+                        <p>刚开始写论文的时候，我还是和以前一样认真。我每天去图书馆，从早上待到晚上，把能查到的文献几乎都下载了一遍，一篇一篇做笔记，把研究框架改了很多次，生怕哪里写得不好。我知道自己的基础不算优秀，所以只能比别人多花一点时间，希望能把不足补回来。</p>
+                        <p>第一次把论文发给老师的时候，我心里很紧张。</p>
+                        <p>我反反复复检查了很多遍格式，生怕连标点符号都写错。</p>
+                        <p>发送以后，我一直盯着手机。</p>
+                        <p>可是一天过去了，没有回复。</p>
+                        <p>两天过去了，也没有。</p>
+                        <p>直到第四天，老师终于回了消息。</p>
+                        <p>只有四个字。</p>
+                        <p>"重新修改。"</p>
+                        <p>我愣了很久。</p>
+                        <p>我不知道应该改哪里。</p>
+                        <p>我小心翼翼地问老师，是哪一部分存在问题。</p>
+                        <p>老师没有再回复。</p>
+                        <p>我又等了两天。</p>
+                        <p>还是没有。</p>
+                        <p>后来，我只能自己重新把论文从头到尾读了一遍，把觉得可能有问题的地方全部改掉，再重新发过去。</p>
+                        <p>第二次收到文件的时候，页面上只有几个醒目的红色批注。</p>
+                        <p>"？"</p>
+                        <p>"逻辑？"</p>
+                        <p>"依据？"</p>
+                        <p>"为什么？"</p>
+                        <p>我看着那几个问号发呆了很久。</p>
+                        <p>我当然知道论文有问题。</p>
+                        <p>如果没有问题，也不会找老师指导。</p>
+                        <p>可我真正想知道的是，问题到底在哪里。</p>
+                        <p>是研究方法错了吗？</p>
+                        <p>还是文献引用不够？</p>
+                        <p>是章节顺序需要调整，还是理论基础不足？</p>
+                        <p>可这些问题，没有一个人告诉我答案。</p>
+                        <p>后来我慢慢发现，每一次修改都像在考试，而试卷却没有标准答案。我只能不停地猜，不停地推翻自己前一天写下的内容，再重新开始。</p>
+                        <p>有时候为了改一段两百字的分析，我会查十几篇论文，对着别人的研究一句一句比对，生怕自己遗漏了什么。等终于觉得已经改得比原来好很多的时候，再发给老师，得到的却还是一句："重写。"</p>
+                        <p>没有原因。</p>
+                        <p>也没有方向。</p>
+                        <p>只是重写。</p>
+                        <p>我开始越来越害怕打开微信。</p>
+                        <p>因为每一次老师发来消息，我都会心跳得很快。</p>
+                        <p>我甚至开始提前想象，这一次是不是终于可以了。</p>
+                        <p>可每一次点开聊天框，迎接我的都是越来越少的文字。</p>
+                        <p>后来连"重写"都没有了。</p>
+                        <p>只剩下一个问号。</p>
+                        <p>好像我写出来的每一句话，都不值得多解释一句。</p>
+                        <p>我开始每天待在图书馆到闭馆。</p>
+                        <p>回到家以后继续改。</p>
+                        <p>电脑屏幕亮到凌晨两三点，窗外一点一点开始发白的时候，我才意识到，天已经快亮了。</p>
+                        <p>第二天一早，我又会顶着几乎没睡的脑袋，把新的版本发给老师。</p>
+                        <p>我一直告诉自己，再坚持一下。</p>
+                        <p>再认真一点。</p>
+                        <p>老师一定会看到我的努力。</p>
+                        <p>可是有一天，我记得特别清楚。</p>
+                        <p>那天晚上，我几乎一整夜没有睡。</p>
+                        <p>我把论文重新排版，重新调整逻辑，把第三章全部推翻重写，又补充了十几篇新的参考文献。等上传的时候，天已经亮了。</p>
+                        <p>我拖着疲惫的身体睡了不到两个小时，就被手机震动惊醒。</p>
+                        <p>老师已经看完了。</p>
+                        <p>我点开文件。</p>
+                        <p>第一条批注写着：</p>
+                        <p>"什么都没改。"</p>
+                        <p>那一瞬间，我忽然觉得很茫然。</p>
+                        <p>我盯着电脑桌面发呆，很久很久没有动。</p>
+                        <p>原来一个人花了整整一夜的时间，也可以在另一个人的眼里，变成一句轻飘飘的"什么都没改"。</p>
+                        <p>我第一次开始怀疑，不是论文写不好。</p>
+                        <p>而是我是不是根本不会写。</p>
+                        <p>是不是我的努力，从一开始就是没有意义的。</p>
+                        <p>我一直相信，只要足够努力，事情总会慢慢变好。</p>
+                        <p>小时候我相信努力学习，就能离开那个家；高中我相信努力刷题，就能考上大学；大学我相信认真写论文，就一定能够毕业。</p>
+                        <p>可是现在，我第一次发现，努力原来也会让人迷路。</p>
+                    </div>
+                </div>
+
+                <!-- 私密文件 -->
+                <div class="right-content" id="content-secret">
+                    <div class="login-box" id="secretLogin">
+                        <div class="login-icon">🔒</div>
+                        <div class="login-title">私密文件 · 需要解锁</div>
+                        <p style="color:rgba(255,255,255,0.4);font-size:0.8rem;margin-bottom:16px;font-style:italic;">编辑时间：2026.06.02 23:26</p>
+                        <p style="color:rgba(255,255,255,0.5);font-size:0.82rem;margin-bottom:20px;line-height:1.6;">或许这些最后只有霜霜看完才会理解我吧。</p>
+                        <input type="password" id="secretPwd" placeholder="请输入密码">
+                        <button class="login-btn" onclick="checkSecret()">解锁</button>
+                        <div class="error-msg" id="secretError"></div>
+                    </div>
+                    <div class="diary-content" id="secretContent" style="display:none;">
+                        <p class="date-title">2026年6月2号</p>
+                        <p>很多事情，都是后来才明白的。</p>
+                        <p>小时候总觉得，成长就是长高一点，书包重一点，试卷厚一点，再大一点，就会变成大人了。</p>
+                        <p>只要我再乖一点，学习好一点，字写的漂亮一点，妈妈就能回来了。</p>
+                        <p>只要我懂事一点，温顺一点，不反抗，爸爸就会停下来和我交流片刻。</p>
+                        <p>只要我开心一点，活泼一点，会来事一点，老师和同学就会喜欢我。</p>
+                        <p>直到他对我说我没有男人活不了的时候，那句话像一把剑直直地对着我的心戳了下去，那一刻我才明白，我这一生都是在父母的阴影底下，从来没有走出来过。</p>
+                        <p>我曾以为大学以后我改变了，不会再因为父母受到伤害了，可是我一直在找情感代偿，李晓弦是作为我童年失位了的父亲的情感代偿，我需要他，跟需要我爸没有任何区别，我在他身上什么都没有得到，只是把温情、驯化、冷漠的故事在我成年以后再上演一遍而已。</p>
+                        <p>而我人生中作为母亲的代偿，也早就走掉了。</p>
+                        <p>我想起来十三岁那年的那个雨天，并没有发生什么惊天动地的大事。</p>
+                        <p>只是我第一次来月经。</p>
+                        <p>可是对于一个从来没有人告诉过她什么是月经、什么是青春期、什么是女孩身体变化的孩子来说，那一天像天塌了一样。</p>
+                        <p>我到现在还记得那个厕所——白色的瓷砖有些发黄，窗户开着，外面的雨一直下。我低头的时候，看见校服裤子上一大片鲜红，脑子一下子就空白了。我当时唯一想到的是，我是不是快死了。我躲进厕所最里面，把门反锁，眼泪一直掉。我不敢出去，也不敢喊人。我怕别人笑我，也怕老师骂我。那时候的我，对自己的身体几乎一无所知。</p>
+                        <p>爸爸从来没有和我说过这些。</p>
+                        <p>我不知道女孩子为什么会流血，不知道什么叫卫生巾，不知道什么叫生理期，也不知道这是每个女孩都会经历的事情。</p>
+                        <p>后来，李老师来了，她听其他同学说我去了厕所就再也没有回来，于是过来看我。</p>
+                        <p>她敲了敲门，很轻很轻地叫我的名字。"黎晚？"</p>
+                        <p>我没有回答，她也没有催我。</p>
+                        <p>过了一会儿，她又轻轻地说："没关系，老师在。"</p>
+                        <p>就是这六个字，直到今天我还记得。</p>
+                        <p>我打开门的时候，一直低着头，不敢看她。我觉得很丢人，很害怕，很想找个地方躲起来。可是她没有露出一点惊讶，也没有责怪我为什么不早点说。她只是把自己的外套系在我的腰上，挡住了裤子上的痕迹，然后轻轻拍了拍我的肩膀。</p>
+                        <p>一路上，她都走在我的旁边。</p>
+                        <p>不是前面，也不是后面。</p>
+                        <p>她好像知道，我现在最需要的不是教育，而是陪伴。</p>
+                        <p>到了医务室，她拿来一包卫生巾，一边教我怎么用，一边告诉我，月经不是疾病，也不是受伤。她说："这是每个女孩都会经历的事情。"</p>
+                        <p>我问她："为什么爸爸没有告诉我？"</p>
+                        <p>她只是笑着摸了摸我的头。</p>
+                        <p>"有些爸爸不知道该怎么开口。"</p>
+                        <p>她没有替爸爸解释，也没有说爸爸是对是错。</p>
+                        <p>她只是把我接住了。</p>
+                        <p>后来她告诉我，卫生巾多久换一次，肚子疼的时候怎么办，书包里最好常备一件外套，还提醒我以后如果不舒服，一定要告诉老师。</p>
+                        <p>这些事情，现在看来都很普通，可是在那个时候，它们像一堂迟到了很多年的课，也是第一次，有人认真告诉我，什么叫成长。</p>
+                        <p>放学的时候，她又把我叫去了办公室，她从抽屉里拿出几片卫生巾，小心地放进我的书包里，她笑着说："以后不用害怕了。"</p>
+                        <p>我一直点头，可是我一句谢谢都没有说出来，因为我怕一开口就会哭。</p>
+                        <p>后来很多年，我一直觉得李老师其实不知道，她那天到底救了什么。</p>
+                        <p>她救的不只是一个躲在厕所里哭的小女孩，她救的是那个一直觉得自己没人管、没人教、没人理解的周黎晚。人生里第一个真正教我如何成为一个女孩的人，不是家人，而是我的初中班主任。</p>
+                        <p>有时候我会想，如果小时候有人早点告诉我，难过可以说出来，害怕可以求助，流泪不是丢人的事情，是不是后来很多事情都会不一样。</p>
+                        <p>李老师后来大概也不会记得，那一年她帮助过一个叫周黎晚的小女孩，老师教过太多学生了。</p>
+                        <p>李老师支撑着我走了很多年，可是对不起，李老师，我其实连你的样子都不很能记得清了。你是我人生中第二个妈妈，可是记忆磋磨，过去了这么多年，我只记得你上课看着语文书朗读课文时候，和着脚步的转起来的碎花裙。</p>
+                        <p>"撑着油纸伞，独自</p>
+                        <p>彷徨在悠长，悠长</p>
+                        <p>又寂寥的雨巷，</p>
+                        <p>我希望逢着</p>
+                        <p>一个丁香一样地</p>
+                        <p>结着愁怨的姑娘。"</p>
+                        <p>你随着诗文的韵律，走一步，碎花就飞得高了一些，这些碎花带着我飞过了高中的难熬，飞过了大学的新生，如今记忆变成灰白，碎花终于是要落进土里了，它们飞了这么久也累了吧，我也该落下来了罢。</p>
+                        <a href="jieju.html" class="next-btn">接住碎花（进入尾声）</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="hintModal">
+        <div class="modal-box">
+            <div class="hint-icon">💡</div>
+            <div class="hint-text" id="hintText"></div>
+            <button class="modal-close-btn" onclick="closeHint()">知道了</button>
+        </div>
+    </div>
+
+    <script>
+        var wbFails = 0;
+        var wbAccountFails = 0;
+        var wbPasswordFails = 0;
+
+        function switchApp(app, btn) {
+            document.querySelectorAll('.app-btn').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            document.getElementById('placeholder').style.display = 'none';
+            document.querySelectorAll('.right-content').forEach(function (c) { c.classList.remove('active'); });
+            document.getElementById('content-' + app).classList.add('active');
+        }
+
+        function switchBrowserTab(tab, el) {
+            document.querySelectorAll('.browser-tab').forEach(function (t) { t.classList.remove('active'); });
+            el.classList.add('active');
+            document.querySelectorAll('.browser-panel').forEach(function (p) { p.classList.remove('active'); });
+            document.getElementById('bt-' + tab).classList.add('active');
+        }
+
+        function checkJiaowu() {
+            var a = document.getElementById('jwAccount').value;
+            var p = document.getElementById('jwPassword').value;
+            var err = document.getElementById('jwError');
+            if (a === '20220673111' && p === 'zlw3111') {
+                window.location.href = 'jiaowu.html';
+            } else {
+                err.textContent = '账号或密码错误';
+            }
+        }
+
+        function checkWeibo() {
+            var a = document.getElementById('wbAccount').value;
+            var p = document.getElementById('wbPassword').value;
+            var err = document.getElementById('wbError');
+            if (a === '138526325' && p === 'longnight') {
+                window.location.href = 'weibo.html';
+            } else {
+                if (a !== '138526325') {
+                    wbAccountFails++;
+                    if (wbAccountFails >= 3) {
+                        showHint('提示：手机号登录');
+                        wbAccountFails = 0;
+                    } else {
+                        err.textContent = '账号或密码错误（已尝试 ' + (wbAccountFails) + ' 次）';
+                    }
+                } else {
+                    wbPasswordFails++;
+                    if (wbPasswordFails >= 3) {
+                        showHint('提示：不欣赏我的歌单真没品');
+                        wbPasswordFails = 0;
+                    } else {
+                        err.textContent = '账号或密码错误（已尝试 ' + (wbPasswordFails) + ' 次）';
+                    }
+                }
+            }
+        }
+
+        function checkSecret() {
+            var p = document.getElementById('secretPwd').value;
+            var err = document.getElementById('secretError');
+            if (p === '20040828') {
+                document.getElementById('secretLogin').style.display = 'none';
+                document.getElementById('secretContent').style.display = 'block';
+            } else {
+                err.textContent = '密码错误';
+            }
+        }
+
+        function showHint(text) {
+            document.getElementById('hintText').textContent = text;
+            document.getElementById('hintModal').classList.add('active');
+        }
+
+        function closeHint() {
+            document.getElementById('hintModal').classList.remove('active');
+        }
+
+        document.getElementById('jwPassword').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkJiaowu(); });
+        document.getElementById('wbPassword').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkWeibo(); });
+        document.getElementById('secretPwd').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkSecret(); });
+    </script>
+</body>
+</html>
